@@ -74,6 +74,13 @@ struct RootView: View {
                 try? await Task.sleep(for: .seconds(5))
             }
         }
+        // The AI only runs while the app is on screen. It has nothing to do once every payee has been looked at.
+        .task(id: phase) {
+            while phase == .active, !Task.isCancelled {
+                await Sorter.shared.run()
+                try? await Task.sleep(for: .seconds(10))
+            }
+        }
     }
 
     /// Debug builds can be told to show a screen that is hard to reach.

@@ -21,6 +21,9 @@ struct Question: Identifiable, Equatable {
     let txn: Txn
     let count: Int
     let total: Int64
+    /// Only for payees still to be sorted.
+    var look: Look?
+    var habit: Habit?
 }
 
 /// What the screens read. Rebuilt from the ledger whenever it changes.
@@ -34,6 +37,8 @@ struct Question: Identifiable, Equatable {
     /// What was spent on each day that had a payment.
     private(set) var daily: [Date: Int64] = [:]
     private(set) var questions: [Question] = []
+    /// Payees that look like people, for sorting together.
+    private(set) var people: [Question] = []
     /// Accounts, busiest first. The place in this list picks the card colour, so it is the same on every screen.
     private(set) var accounts: [Account] = []
 
@@ -98,21 +103,23 @@ struct Question: Identifiable, Equatable {
             return m
         }.sorted { $0.id > $1.id }
 
-        var asked: [String: Int] = [:], list: [Question] = []
+        var asked: [String: Int] = [:], groups: [(why: Review, txns: [Txn])] = []
         for t in sorted {
             guard let why = t.review else { continue }
             if why == .category, !t.merchantKey.isEmpty {
-                if let i = asked[t.merchantKey] {
-                    let q = list[i]
-                    list[i] = Question(id: q.id, kind: q.kind, txn: q.txn, count: q.count + 1, total: q.total + t.amount)
-                    continue
-                }
-                asked[t.merchantKey] = list.count
+                if let i = asked[t.merchantKey] { groups[i].txns.append(t); continue }
+                asked[t.merchantKey] = groups.count
             }
-            list.append(Question(id: t.id, kind: why, txn: t, count: 1, total: t.amount))
+            groups.append((why, [t]))
         }
         // The answers that change the most money come first.
-        questions = list.sorted { $0.total > $1.total }
+        questions = groups.map { g in
+            let t = g.txns[0], sorting = g.why == .category
+            return Question(id: t.id, kind: g.why, txn: t, count: g.txns.count, total: g.txns.reduce(0) { $0 + $1.amount },
+                            look: sorting ? ledger.look(t.merchantKey) : nil, habit: sorting ? Habit(g.txns) : nil)
+        }.sorted { $0.total > $1.total }
+        // Ten answers settle most of the money, so those are always asked one by one.
+        people = questions.filter { $0.kind == .category && !$0.txn.merchantKey.isEmpty }.dropFirst(10).filter { $0.look == .person }
     }
 
     /// Everything, in a file any spreadsheet opens.

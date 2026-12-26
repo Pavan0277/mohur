@@ -23,6 +23,8 @@ public struct Ledger: Codable, Sendable {
     public private(set) var accounts: [Account] = []
     public private(set) var rules: [String: Rule] = [:]
     public private(set) var log: [LogEntry] = []
+    /// What the iPhone's AI made of each payee's name, so it is asked only once.
+    private var looks: [String: Look] = [:]
     public var isSample = false
     /// Ignore SMS from anyone but `MyBanks`. Off for the sample, which shows other banks.
     public var onlyMyBanks = false
@@ -36,7 +38,7 @@ public struct Ledger: Codable, Sendable {
     private static let reader = 3
     private var readBy = Ledger.reader
 
-    private enum CodingKeys: String, CodingKey { case txns, accounts, rules, log, isSample, readBy }
+    private enum CodingKeys: String, CodingKey { case txns, accounts, rules, log, looks, isSample, readBy }
 
     public init() {}
 
@@ -46,6 +48,8 @@ public struct Ledger: Codable, Sendable {
         accounts = try c.decode([Account].self, forKey: .accounts)
         rules = try c.decode([String: Rule].self, forKey: .rules)
         log = try c.decode([LogEntry].self, forKey: .log)
+        // Easily asked again, so never a reason to refuse the file.
+        looks = (try? c.decodeIfPresent([String: Look].self, forKey: .looks)) ?? [:]
         isSample = try c.decodeIfPresent(Bool.self, forKey: .isSample) ?? false
         readBy = try c.decodeIfPresent(Int.self, forKey: .readBy) ?? 1
         reindex()
@@ -175,7 +179,7 @@ public struct Ledger: Codable, Sendable {
     public mutating func reread() -> Bool {
         guard readBy < Self.reader else { return false }
         var new = Ledger()
-        new.isSample = isSample; new.rules = rules; new.accounts = accounts; new.onlyMyBanks = onlyMyBanks
+        new.isSample = isSample; new.rules = rules; new.looks = looks; new.accounts = accounts; new.onlyMyBanks = onlyMyBanks
         // A bank known only by its sender code until now.
         for i in new.accounts.indices {
             guard let code = new.accounts[i].bank, let bank = Banks.identify(sender: code, text: ""), bank != code else { continue }
@@ -403,6 +407,27 @@ public struct Ledger: Codable, Sendable {
             if txns[j].review == .category { txns[j].review = nil }
         }
     }
+
+    /// Many payees with one answer. `unsort` takes the whole answer back.
+    public mutating func sort(_ keys: Set<String>, as category: Category) {
+        for k in keys where !k.isEmpty { rules[k] = Rule(category: category, kind: .spending) }
+        for i in txns.indices where rules[txns[i].merchantKey] != nil && keys.contains(txns[i].merchantKey) && !txns[i].edited && txns[i].kind == .spending {
+            txns[i].category = category
+            if txns[i].review == .category { txns[i].review = nil }
+        }
+    }
+
+    public mutating func unsort(_ keys: Set<String>) {
+        for k in keys { rules[k] = nil }
+        for i in txns.indices where keys.contains(txns[i].merchantKey) && !txns[i].edited && txns[i].kind == .spending {
+            txns[i].category = .other
+            if txns[i].review == nil { txns[i].review = .category }
+        }
+    }
+
+    /// A shop we know beats the AI's guess: six letters of Blinkit can read like a surname.
+    public func look(_ key: String) -> Look? { Merchants.cutShort(key) ?? looks[key] }
+    public mutating func remember(_ new: [String: Look]) { looks.merge(new) { $1 } }
 
     public mutating func setKind(_ kind: Kind, for id: UUID) {
         guard let i = index(id) else { return }
