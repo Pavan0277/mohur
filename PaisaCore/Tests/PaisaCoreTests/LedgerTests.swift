@@ -412,3 +412,62 @@ private func chai(_ day: Int = 0, _ sec: Double = 0) -> RawAlert {
         let got = l.ingest(sms(text, who, at: now + 8000)); if case .ignored = got {} else { Issue.record("\(who): \(got)") }
     }
 }
+
+private func bccb(_ name: String, _ n: Int, _ rupees: String = "20.00", at: Date = now) -> RawAlert {
+    sms("Your SB A/c X4321 is debited INR \(rupees) On 26-DEC-2026 by UPI/DR/6345\(10_000_000 + n)/\(name). Clear bal INR 900.00.", "BCCBNK-S", at: at)
+}
+
+@Test func manyPeopleSortedAtOnceAndTakenBack() {
+    var l = Ledger(); l.onlyMyBanks = true
+    _ = l.ingest([bccb("RAMESH", 1), bccb("RAMESH", 2, "35.00"), bccb("SUNITA", 3), bccb("KIRANR", 4)])
+    let own = l.txns.first { $0.merchantKey == "kiranr" }!.id
+    l.setCategory(.food, for: own)
+    l.sort(["ramesh", "sunita"], as: .people)
+    #expect(l.txns.count { $0.category == .people && $0.review == nil } == 3)
+    #expect(l.txns.first { $0.id == own }?.category == .food)
+    // The answer also covers the next payment, and survives being saved and read again.
+    l.ingest(bccb("RAMESH", 5)); #expect(l.txns.last?.category == .people)
+    let saved = try! JSONDecoder().decode(Ledger.self, from: JSONEncoder().encode(l))
+    #expect(saved.rules == l.rules)
+    l.unsort(["ramesh", "sunita"])
+    #expect(l.txns.count { $0.category == .other && $0.review == .category } == 4)
+    #expect(l.rules.keys.sorted() == ["kiranr"]); #expect(l.txns.first { $0.id == own }?.category == .food)
+}
+
+@Test func cutNamesPointToShopsWeKnow() {
+    let l = Ledger()
+    #expect(l.look("blinki") == .shop(.groceries, name: "Blinkit"))
+    #expect(l.look("pharma") == .shop(.health, name: nil))
+    // Reliance is a grocer, a phone company and an electronics shop.
+    #expect(l.look("relian") == nil)
+    // Long enough to be the whole name, too short to mean anything, and a person.
+    for key in ["blinkit stores", "bli", "ramesh", ""] { #expect(l.look(key) == nil, "\(key)") }
+}
+
+@Test func guessesAreKeptButNeverSortAnything() throws {
+    var l = Ledger(); l.onlyMyBanks = true
+    l.ingest(bccb("RAMESH", 1)); l.ingest(bccb("BLINKI", 2))
+    l.remember(["ramesh": .person, "blinki": .person])
+    #expect(l.txns.allSatisfy { $0.category == .other && $0.review == .category })
+    let saved = try JSONDecoder().decode(Ledger.self, from: JSONEncoder().encode(l))
+    #expect(saved.look("ramesh") == .person); #expect(saved.look("blinki") == .shop(.groceries, name: "Blinkit"))
+    // A file from before this existed, or with guesses this version cannot read, still opens.
+    var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(l)) as! [String: Any]
+    old["looks"] = ["ramesh": ["alien": [:]]]
+    #expect(try JSONDecoder().decode(Ledger.self, from: JSONSerialization.data(withJSONObject: old)).txns.count == 2)
+    old["looks"] = nil
+    #expect(try JSONDecoder().decode(Ledger.self, from: JSONSerialization.data(withJSONObject: old)).look("ramesh") == nil)
+}
+
+@Test func habitsJogTheMemory() {
+    func paid(_ rows: [(String, Int)]) -> [Txn] {
+        var l = Ledger(); l.onlyMyBanks = true
+        let day = Parser.calendar.startOfDay(for: now)
+        _ = l.ingest(rows.enumerated().map { i, r in bccb("RAJUTE", i, r.0, at: day.addingTimeInterval(Double(r.1 * 3600 - i * 86_400))) })
+        return l.txns
+    }
+    let tea = Habit(paid([("20.00", 13), ("20.00", 14), ("25.00", 13), ("300.00", 20)]), Parser.calendar)
+    #expect(tea?.usual == 2500); #expect(tea?.part == .afternoon)
+    #expect(Habit(paid([("20.00", 13), ("20.00", 13)]), Parser.calendar) == nil)
+    #expect(Habit(paid([("20.00", 8), ("500.00", 14), ("9000.00", 20)]), Parser.calendar) == nil)
+}

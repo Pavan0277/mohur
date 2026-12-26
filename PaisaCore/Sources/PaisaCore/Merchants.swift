@@ -55,6 +55,16 @@ enum Merchants {
         return entries.first { $0.compact.count <= 4 ? set.contains($0.word) : compact.contains($0.compact) }?.brand
     }
 
+    /// BCCB prints only the first 6 letters, so "blinki" is probably Blinkit. Nothing when they could start shops of two kinds.
+    static func cutShort(_ key: String) -> Look? {
+        let start = key.replacingOccurrences(of: " ", with: "")
+        guard key.count <= 6, start.count >= 5 else { return nil }
+        let found = entries.filter { $0.brand.kind == .spending && $0.compact.count > start.count && $0.compact.hasPrefix(start) }.map(\.brand)
+        guard let c = found.first?.category, found.allSatisfy({ $0.category == c }) else { return nil }
+        let names = Set(found.map(\.name))
+        return .shop(c, name: names.count == 1 && names != [""] ? names.first : nil)
+    }
+
     static func normalise(_ s: String) -> String {
         String(s.lowercased().unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : " " })
             .split(separator: " ").joined(separator: " ")

@@ -8,6 +8,9 @@ struct ReviewView: View {
     @State private var skipped: Set<UUID> = []
     @State private var answered = 0
     @State private var rupees = ""
+    /// The payees sorted together last, so that can be taken back.
+    @State private var together: Set<String> = []
+    @State private var showsPeople = false
     @Environment(\.accessibilityReduceMotion) private var still
 
     private var queue: [Question] { book.questions.filter { !skipped.contains($0.id) } }
@@ -20,13 +23,14 @@ struct ReviewView: View {
                     // Fills the screen, and scrolls only when large text needs more than that.
                     GeometryReader { g in
                         ScrollView {
-                            VStack(spacing: 24) {
+                            VStack(spacing: 16) {
+                                shortcut.padding(.bottom, 14)
                                 Spacer(minLength: 0)
                                 deck(q)
                                 Spacer(minLength: 0)
                                 answers(q)
                             }
-                            .padding(.horizontal, 20).padding(.top, 34).padding(.bottom, 12).frame(minHeight: g.size.height)
+                            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 12).frame(minHeight: g.size.height)
                         }.scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
                     }
                 } else {
@@ -42,9 +46,38 @@ struct ReviewView: View {
                 ToolbarItem(placement: .confirmationAction) { if let q = queue.first { Button("Skip") { skipped.insert(q.id) }.font(.system(.body, design: .rounded, weight: .bold)) } }
             }
             .toolbarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: $showsPeople) {
+                PeopleView { keys in together = keys; answered += 1; showsPeople = false }
+            }
         }
         .tint(.primary)
     }
+
+    /// Sorts everyone who looks like a person in one go, or takes that back.
+    @ViewBuilder private var shortcut: some View {
+        if !together.isEmpty {
+            HStack {
+                Text("^[\(together.count) payee](inflect: true) put in People").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                Spacer()
+                Button("Undo") { let keys = together; together = []; book.edit { $0.unsort(keys) } }.font(.system(.subheadline, design: .rounded, weight: .bold)).foregroundStyle(Tone.gold)
+            }.padding(.horizontal, 20).padding(.vertical, 14).panel(24)
+        } else if book.people.count > 2 {
+            Button { showsPeople = true } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: PaisaCore.Category.people.symbol).font(.headline).foregroundStyle(PaisaCore.Category.people.color)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Sort \(book.people.count) people at once").font(.system(.headline, design: .rounded, weight: .bold))
+                        if sorter.left > 0 { Text("Still reading \(sorter.left) names").font(.footnote).foregroundStyle(.secondary).monospacedDigit() }
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.tertiary)
+                }.padding(.horizontal, 20).padding(.vertical, 14).panel(24).contentShape(.rect)
+            }.buttonStyle(Press())
+        } else if sorter.isOff {
+            Text("Turn on Apple Intelligence in Settings and Mohur can pick out people and shops for you.").font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+    }
+    private var sorter: Sorter { .shared }
 
     private func color(_ q: Question) -> Color { q.txn.accountID.map(book.color(of:)) ?? Tone.plain }
 
@@ -70,14 +103,26 @@ struct ReviewView: View {
             Amount(paise: q.total, currency: q.txn.currency, size: 40)
             Text(q.count > 1 ? "\(q.count) payments, latest \(q.txn.date.formatted(.dateTime.day().month(.wide)))" : q.txn.date.formatted(date: .long, time: .shortened))
                 .font(.subheadline).foregroundStyle(.secondary)
+            if let h = q.habit { Label { Text(h.line) } icon: { Image(systemName: "clock") }.font(.subheadline.weight(.semibold)) }
+            if let l = looks(q) { Label(l, systemImage: "sparkles").font(.subheadline.weight(.semibold)) }
             if let s = q.txn.sources.first {
                 Divider()
-                Text(s.text).font(.footnote).foregroundStyle(.secondary).lineLimit(6)
+                Text(s.text).font(.footnote).foregroundStyle(.secondary).lineLimit(q.look == nil && q.habit == nil ? 6 : 2)
             }
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
         .background(color(q), in: .rect(cornerRadius: 34, style: .continuous)).foregroundStyle(.black).environment(\.colorScheme, .light)
     }
+
+    private func looks(_ q: Question) -> String? {
+        switch q.look {
+        case .person: "Looks like a person"
+        case .shop(let c, let name): name.map { "Looks like \($0). \(c.title)?" } ?? "Looks like \(c.title)"
+        case .unclear, nil: nil
+        }
+    }
+
+    private func likely(_ q: Question) -> PaisaCore.Category? { if case .shop(let c, _) = q.look { c } else { nil } }
 
     private func prompt(_ q: Question) -> String {
         switch q.kind {
@@ -94,7 +139,8 @@ struct ReviewView: View {
         switch q.kind {
         case .category:
             VStack(spacing: 12) {
-                CategoryPicker { c in done { $0.setCategory(c, for: id) } }
+                // The likely answer is lit up in the grid; it still takes a tap.
+                CategoryPicker(chosen: likely(q)) { c in done { $0.setCategory(c, for: id) } }
                 Menu("It wasn't spending") {
                     Button("Moved between my accounts", systemImage: Kind.transfer.symbol) { done { $0.setKind(.transfer, for: id) } }
                     Button("Invested", systemImage: Kind.investment.symbol) { done { $0.setKind(.investment, for: id) } }
