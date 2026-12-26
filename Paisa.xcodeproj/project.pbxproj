@@ -1,0 +1,100 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		A10000000000000000000001 /* Project */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2730; };
+			buildConfigurationList = A10000000000000000000010;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = A10000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (A10000000000000000000020);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A10000000000000000000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A10000000000000000000005, A10000000000000000000105);
+		};
+		A10000000000000000000002 = { isa = PBXGroup; children = (A10000000000000000000004, A10000000000000000000104, A10000000000000000000003); sourceTree = "<group>"; };
+		A10000000000000000000003 /* Products */ = { isa = PBXGroup; children = (A10000000000000000000006, A10000000000000000000106); name = Products; sourceTree = "<group>"; };
+		A10000000000000000000004 /* Paisa */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Paisa; sourceTree = "<group>"; };
+		A10000000000000000000005 /* Paisa */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000011;
+			buildPhases = (A10000000000000000000007, A10000000000000000000008, A10000000000000000000009, A10000000000000000000110);
+			buildRules = ();
+			dependencies = (A10000000000000000000111);
+			fileSystemSynchronizedGroups = (A10000000000000000000004);
+			name = Paisa;
+			packageProductDependencies = (A10000000000000000000021);
+			productName = Paisa;
+			productReference = A10000000000000000000006;
+			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000006 /* Paisa.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Paisa.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000007 /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000008 /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000022); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000009 /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000104 /* PaisaWidget */ = { isa = PBXFileSystemSynchronizedRootGroup; path = PaisaWidget; sourceTree = "<group>"; };
+		A10000000000000000000105 /* PaisaWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000114;
+			buildPhases = (A10000000000000000000107, A10000000000000000000108, A10000000000000000000109);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A10000000000000000000104);
+			name = PaisaWidget;
+			packageProductDependencies = (A10000000000000000000121);
+			productName = PaisaWidget;
+			productReference = A10000000000000000000106;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A10000000000000000000106 /* PaisaWidget.appex */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PaisaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000107 /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000108 /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000122); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000109 /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000110 /* Embed Foundation Extensions */ = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (A10000000000000000000113); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000111 = { isa = PBXTargetDependency; target = A10000000000000000000105; targetProxy = A10000000000000000000112; };
+		A10000000000000000000112 = { isa = PBXContainerItemProxy; containerPortal = A10000000000000000000001; proxyType = 1; remoteGlobalIDString = A10000000000000000000105; remoteInfo = PaisaWidget; };
+		A10000000000000000000113 = { isa = PBXBuildFile; fileRef = A10000000000000000000106; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000000000000000000114 = { isa = XCConfigurationList; buildConfigurations = (A10000000000000000000115, A10000000000000000000116); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000115 /* Debug */ = { isa = XCBuildConfiguration; baseConfigurationReference = A10000000000000000000130; buildSettings = {}; name = Debug; };
+		A10000000000000000000116 /* Release */ = { isa = XCBuildConfiguration; baseConfigurationReference = A10000000000000000000130; buildSettings = {}; name = Release; };
+		A10000000000000000000121 = { isa = XCSwiftPackageProductDependency; productName = PaisaCore; };
+		A10000000000000000000122 = { isa = PBXBuildFile; productRef = A10000000000000000000121; };
+		A10000000000000000000130 /* Widget.xcconfig */ = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Widget.xcconfig; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000020 = { isa = XCLocalSwiftPackageReference; relativePath = PaisaCore; };
+		A10000000000000000000021 = { isa = XCSwiftPackageProductDependency; productName = PaisaCore; };
+		A10000000000000000000022 = { isa = PBXBuildFile; productRef = A10000000000000000000021; };
+		A10000000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (A10000000000000000000012, A10000000000000000000013); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000011 = { isa = XCConfigurationList; buildConfigurations = (A10000000000000000000014, A10000000000000000000015); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000013 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES; IPHONEOS_DEPLOYMENT_TARGET = 27.0; SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule; SWIFT_VERSION = 6.0; VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A10000000000000000000014 /* Debug */ = { isa = XCBuildConfiguration; baseConfigurationReference = A10000000000000000000030; buildSettings = {}; name = Debug; };
+		A10000000000000000000015 /* Release */ = { isa = XCBuildConfiguration; baseConfigurationReference = A10000000000000000000030; buildSettings = {}; name = Release; };
+		A10000000000000000000030 /* App.xcconfig */ = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = SOURCE_ROOT; };
+	};
+	rootObject = A10000000000000000000001 /* Project */;
+}

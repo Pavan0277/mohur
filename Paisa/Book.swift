@@ -1,0 +1,131 @@
+import Foundation
+import PaisaCore
+import SwiftUI
+
+struct MonthStats: Identifiable, Equatable {
+    let id: Date
+    var spent: Int64 = 0, income: Int64 = 0, moved: Int64 = 0, invested: Int64 = 0
+    var categories: [(category: PaisaCore.Category, spent: Int64)] = []
+    /// Running total at the end of each day, index 0 is the 1st.
+    var running: [Int64] = []
+
+    static func == (a: Self, b: Self) -> Bool { a.id == b.id && a.spent == b.spent && a.running == b.running && a.income == b.income }
+}
+
+struct DayGroup: Identifiable { let id: Date; let txns: [Txn]; var spent: Int64 { txns.reduce(0) { $0 + $1.spent } } }
+
+/// One thing to ask the user. Payments to the same payee are asked about once.
+struct Question: Identifiable, Equatable {
+    let id: UUID
+    let kind: Review
+    let txn: Txn
+    let count: Int
+    let total: Int64
+}
+
+/// What the screens read. Rebuilt from the ledger whenever it changes.
+@MainActor @Observable final class Book {
+    static let shared = Book()
+
+    private(set) var ledger = Ledger()
+    private(set) var ready = false
+    private(set) var months: [MonthStats] = []
+    private(set) var days: [DayGroup] = []
+    /// What was spent on each day that had a payment.
+    private(set) var daily: [Date: Int64] = [:]
+    private(set) var questions: [Question] = []
+    /// Accounts, busiest first. The place in this list picks the card colour, so it is the same on every screen.
+    private(set) var accounts: [Account] = []
+
+    func color(of id: UUID) -> Color { Tone.cards[(accounts.firstIndex { $0.id == id } ?? 0) % Tone.cards.count] }
+    var problem: String?
+
+    var isEmpty: Bool { ledger.txns.isEmpty }
+
+    func receive(_ l: Ledger) {
+        withAnimation(ready ? .smooth(duration: 0.35) : nil) {
+            ledger = l
+            rebuild()
+            ready = true
+        }
+    }
+
+    func report(_ text: String) { problem = text }
+
+    func edit(_ change: @escaping @Sendable (inout Ledger) -> Void) { Task { await Vault.shared.edit(change) } }
+
+    func month(_ id: Date?) -> MonthStats? { months.first { $0.id == id } ?? months.first }
+    func month(before m: MonthStats) -> MonthStats? {
+        months.firstIndex { $0.id == m.id }.flatMap { $0 + 1 < months.count ? months[$0 + 1] : nil }
+    }
+    func txns(in month: Date) -> [Txn] {
+        days.filter { Calendar.current.isDate($0.id, equalTo: month, toGranularity: .month) }.flatMap(\.txns)
+    }
+
+    private func rebuild() {
+        let cal = Calendar.current
+        let sorted = ledger.txns.sorted { $0.date > $1.date }
+        days = Dictionary(grouping: sorted) { cal.startOfDay(for: $0.date) }
+            .map { DayGroup(id: $0.key, txns: $0.value) }.sorted { $0.id > $1.id }
+        daily = Dictionary(uniqueKeysWithValues: days.map { ($0.id, $0.txns.reduce(0) { $0 + ($1.isRupees ? $1.spent : 0) }) })
+
+        let uses = Dictionary(grouping: sorted) { $0.accountID }.mapValues(\.count)
+        accounts = ledger.accounts.enumerated().sorted { a, b in
+            let (x, y) = (uses[a.element.id] ?? 0, uses[b.element.id] ?? 0)
+            return x == y ? a.offset < b.offset : x > y
+        }.map(\.element)
+
+        let grouped = Dictionary(grouping: sorted) { cal.dateInterval(of: .month, for: $0.date)!.start }
+        months = grouped.map { start, rows in
+            var m = MonthStats(id: start), by: [PaisaCore.Category: Int64] = [:]
+            let length = cal.range(of: .day, in: .month, for: start)!.count
+            let last = cal.isDate(start, equalTo: .now, toGranularity: .month) ? cal.component(.day, from: .now) : length
+            var daily = [Int64](repeating: 0, count: length)
+            for t in rows where t.isRupees {
+                m.spent += t.spent
+                daily[cal.component(.day, from: t.date) - 1] += t.spent
+                if t.spent != 0 { by[t.category, default: 0] += t.spent }
+                switch t.kind {
+                case .income: m.income += t.amount
+                case .transfer where t.direction == .debit: m.moved += t.amount
+                case .investment where t.direction == .debit: m.invested += t.amount
+                default: break
+                }
+            }
+            var sum: Int64 = 0
+            m.running = daily.prefix(max(last, 1)).map { sum += $0; return sum }
+            m.categories = by.filter { $0.value > 0 }.map { (category: $0.key, spent: $0.value) }.sorted { $0.spent > $1.spent }
+            return m
+        }.sorted { $0.id > $1.id }
+
+        var asked: [String: Int] = [:], list: [Question] = []
+        for t in sorted {
+            guard let why = t.review else { continue }
+            if why == .category, !t.merchantKey.isEmpty {
+                if let i = asked[t.merchantKey] {
+                    let q = list[i]
+                    list[i] = Question(id: q.id, kind: q.kind, txn: q.txn, count: q.count + 1, total: q.total + t.amount)
+                    continue
+                }
+                asked[t.merchantKey] = list.count
+            }
+            list.append(Question(id: t.id, kind: why, txn: t, count: 1, total: t.amount))
+        }
+        // The answers that change the most money come first.
+        questions = list.sorted { $0.total > $1.total }
+    }
+
+    /// Everything, in a file any spreadsheet opens.
+    func csv() -> String {
+        func q(_ s: String) -> String {
+            // A leading = + - @ would run as a formula in a spreadsheet.
+            let safe = s.first.map { "=+-@".contains($0) } == true ? "'" + s : s
+            return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
+        let rows = days.flatMap(\.txns).map { t in
+            [t.date.formatted(.iso8601), q(t.merchant), (t.direction == .debit ? "-" : "") + "\(t.amount / 100)." + String(format: "%02d", Int(t.amount % 100)),
+             t.currency, t.kind.rawValue, t.kind == .spending ? t.category.rawValue : "", q(ledger.account(t.accountID)?.title ?? ""), t.reference ?? "", q(t.note)].joined(separator: ",")
+        }
+        return (["Date,Payee,Amount,Currency,Type,Category,Account,Reference,Note"] + rows).joined(separator: "\n")
+    }
+}

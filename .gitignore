@@ -1,0 +1,6 @@
+.DS_Store
+build/
+.build/
+xcuserdata/
+# Signed with your Apple Account's identity. Make them again with: python3 tools/make-shortcuts.py
+*.shortcut
