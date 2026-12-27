@@ -96,3 +96,7 @@ After your next payment, look in **Mohur → gear → What arrived**. It should 
 ```
 
 If you added a bank in step 4, a few tests can fail, because they check that senders outside the original list are ignored.
+
+## Licence
+
+[MIT](LICENSE). Use it, change it and share it, as long as you keep the copyright line. If you add your bank, a pull request is welcome.
