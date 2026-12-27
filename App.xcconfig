@@ -1,6 +1,6 @@
-// Settings shared by Debug and Release. Change the team and bundle ID here to sign with another account.
+// Settings shared by Debug and Release. To sign with your own Apple Account, change the team ID and nothing else.
 DEVELOPMENT_TEAM = CNZ27YAMRJ
-PRODUCT_BUNDLE_IDENTIFIER = app.paisa.CNZ27YAMRJ
+PRODUCT_BUNDLE_IDENTIFIER = app.paisa.$(DEVELOPMENT_TEAM)
 // Shortcuts and iOS show this name. The module keeps its first name, so saved shortcuts still find their actions.
 PRODUCT_NAME = Mohur
 PRODUCT_MODULE_NAME = Paisa

@@ -8,9 +8,11 @@ Usage: make-shortcuts.py [--unsigned DIR]
 "people-who-know-me" signing happens on this Mac and works on your own devices only. The file carries your Apple Account's
 signing identity, so make new ones with --mode anyone before giving the app to anybody else.
 """
-import pathlib, plistlib, subprocess, sys, tempfile, uuid
+import pathlib, plistlib, re, subprocess, sys, tempfile, uuid
 
-APP, TEAM = "app.paisa.CNZ27YAMRJ", "CNZ27YAMRJ"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TEAM = re.search(r"^DEVELOPMENT_TEAM *= *(\w+)", (ROOT / "App.xcconfig").read_text(), re.M)[1]
+APP = "app.paisa." + TEAM
 FIND, LOOP, LOOP_END, TEXT = (f"0A15A000-0000-4000-8000-00000000000{i}" for i in range(1, 5))
 # Any one of these is enough. Mohur itself decides what is really a payment.
 WORDS = ["debited", "credited", "spent", "withdrawn", "Sent Rs", "Received Rs", "deposited", "refund", "used for", "transaction of", "txn of", "Payment of"]
@@ -86,7 +88,7 @@ def shortcut(actions, triggers=()):
 
 
 if __name__ == "__main__":
-    app = pathlib.Path(__file__).resolve().parent.parent / "Paisa"
+    app = ROOT / "Paisa"
     out = pathlib.Path(sys.argv[2]) if sys.argv[1:2] == ["--unsigned"] else pathlib.Path(tempfile.mkdtemp())
     for name, s in {"Import to Mohur": shortcut(actions), "Catch new payments": shortcut(live_actions, live_triggers)}.items():
         raw = out / f"{name}.unsigned.shortcut"
