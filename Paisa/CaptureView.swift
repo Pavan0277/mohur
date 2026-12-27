@@ -20,29 +20,14 @@ struct CaptureView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    if let importShortcut {
-                        ShareLink(item: importShortcut) { row("Get the import shortcut", "Choose Shortcuts, add it, then run it once", "square.and.arrow.down") }
-                    }
-                    HStack {
-                        row("Paste messages", "Copy them first, with a blank line between", "doc.on.clipboard")
-                        Spacer()
-                        PasteButton(payloadType: String.self) { read($0.joined(separator: "\n\n")) }.labelStyle(.titleOnly).buttonBorderShape(.capsule).tint(Color(.systemGray))
-                    }
-                    Button { picking = true } label: { row("Choose a file", "Text or JSON, one message per block", "doc") }
-                    if working { HStack(spacing: 10) { ProgressView(); Text("Reading messages").foregroundStyle(Color.secondary) } }
-                    if let result { Label(result, systemImage: "checkmark.circle.fill").font(.subheadline).foregroundStyle(Color.secondary) }
-                } header: { Text("Old messages") } footer: { Text("Keep your iPhone unlocked while it runs. 4,000 messages take a minute or two. Run it again any time: messages already here are skipped.") }.panelRows()
-
-                Section {
-                    if let liveShortcut {
-                        ShareLink(item: liveShortcut) { row("Get the live shortcut", "Choose Shortcuts, add it, then switch on all six automations", "bolt.fill") }
-                    }
-                    NavigationLink { LiveSetup() } label: { row("Set it up by hand", "For other words, email or app notifications", "slider.horizontal.3") }
-                    NavigationLink { CaptureLog() } label: { row("What arrived", lastSeen, "clock") }
-                } header: { Text("New messages") } footer: { Text("The six switches are in Shortcuts, under Automation. If Shortcuts refuses to add one, turn on Private Sharing in Settings, Apps, Shortcuts.") }.panelRows()
+                if book.mayRead { messages } else {
+                    Section {
+                        NavigationLink { AskFirst() } label: { row("Bring in my messages", "See what Mohur reads, then decide", "text.bubble") }
+                    }.panelRows()
+                }
 
                 Section("Privacy") {
+                    NavigationLink("What Mohur can see") { PermissionView().toolbarTitleDisplayMode(.inline) }
                     Toggle("Lock with Face ID", isOn: .init(get: { lock.enabled }, set: { on in Task { await lock.set(on) } })).tint(.green)
                     ShareLink(item: CSVFile(text: book.csv()), preview: SharePreview("Mohur.csv")) { Text("Export to a spreadsheet") }.disabled(book.isEmpty)
                     Button(book.ledger.isSample ? "Clear the sample" : "Erase everything", role: .destructive) { erasing = true }.disabled(book.isEmpty)
@@ -63,6 +48,31 @@ struct CaptureView: View {
                 Button(book.ledger.isSample ? "Clear" : "Erase", role: .destructive) { Task { await Vault.shared.erase() }; dismiss() }
             } message: { if !book.ledger.isSample { Text("You can bring them back from Settings for 7 days. After that they are gone. Your messages stay in the Messages app.") } }
         }
+    }
+
+    /// Everything that brings messages in. Hidden until the user has said yes.
+    @ViewBuilder private var messages: some View {
+        Section {
+            if let importShortcut {
+                ShareLink(item: importShortcut) { row("Get the import shortcut", "Choose Shortcuts, add it, then run it once", "square.and.arrow.down") }
+            }
+            HStack {
+                row("Paste messages", "Copy them first, with a blank line between", "doc.on.clipboard")
+                Spacer()
+                PasteButton(payloadType: String.self) { read($0.joined(separator: "\n\n")) }.labelStyle(.titleOnly).buttonBorderShape(.capsule).tint(Color(.systemGray))
+            }
+            Button { picking = true } label: { row("Choose a file", "Text or JSON, one message per block", "doc") }
+            if working { HStack(spacing: 10) { ProgressView(); Text("Reading messages").foregroundStyle(Color.secondary) } }
+            if let result { Label(result, systemImage: "checkmark.circle.fill").font(.subheadline).foregroundStyle(Color.secondary) }
+        } header: { Text("Old messages") } footer: { Text("Keep your iPhone unlocked while it runs. 4,000 messages take a minute or two. Run it again any time: messages already here are skipped.") }.panelRows()
+
+        Section {
+            if let liveShortcut {
+                ShareLink(item: liveShortcut) { row("Get the live shortcut", "Choose Shortcuts, add it, then switch on all six automations", "bolt.fill") }
+            }
+            NavigationLink { LiveSetup() } label: { row("Set it up by hand", "For other words, email or app notifications", "slider.horizontal.3") }
+            NavigationLink { CaptureLog() } label: { row("What arrived", lastSeen, "clock") }
+        } header: { Text("New messages") } footer: { Text("The six switches are in Shortcuts, under Automation. If Shortcuts refuses to add one, turn on Private Sharing in Settings, Apps, Shortcuts.") }.panelRows()
     }
 
     private func row(_ title: String, _ detail: String, _ symbol: String) -> some View {
@@ -90,6 +100,13 @@ struct CaptureView: View {
             withAnimation { working = false; result = line }
         }
     }
+}
+
+/// The permission page, reached from Settings before it was answered.
+private struct AskFirst: View {
+    @Environment(Book.self) private var book
+    @Environment(\.dismiss) private var dismiss
+    var body: some View { PermissionView { book.allowed = true; dismiss() }.toolbarTitleDisplayMode(.inline) }
 }
 
 struct CSVFile: Transferable {

@@ -254,7 +254,7 @@ struct HomeView: View {
         HStack {
             Text("Sample payments").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
             Spacer()
-            Button("Use my messages") { sheet = .capture }.font(.system(.subheadline, design: .rounded, weight: .bold)).foregroundStyle(Tone.gold)
+            Button("Use my messages") { sheet = book.mayRead ? .capture : .permission }.font(.system(.subheadline, design: .rounded, weight: .bold)).foregroundStyle(Tone.gold)
         }.padding(.horizontal, 20).padding(.vertical, 14).panel(24)
     }
 }
