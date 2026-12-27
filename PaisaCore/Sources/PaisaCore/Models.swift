@@ -17,6 +17,8 @@ public enum Origin: String, Codable, Sendable { case live, imported }
 /// Why a transaction is waiting for the user.
 public enum Review: String, Codable, Sendable {
     case category, possibleDuplicate, possibleTransfer, account, currency
+    /// Money from someone that could be their share of a payment. Worked out from `paybacks()`, never saved.
+    case payback
 }
 
 /// One alert exactly as it arrived.
@@ -88,7 +90,7 @@ public struct Txn: Identifiable, Codable, Sendable, Hashable {
     public var date: Date
     public var accountID: UUID?
     public var balanceAfter: Int64?
-    /// Amount returned by linked refunds.
+    /// Amount returned by linked refunds and by friends paying their share.
     public var refunded: Int64 = 0
     /// The other leg of an own transfer, or the payment a refund belongs to.
     public var linkedID: UUID?
@@ -96,6 +98,8 @@ public struct Txn: Identifiable, Codable, Sendable, Hashable {
     public var note: String = ""
     /// The user changed kind or category by hand; never overwrite it.
     public var edited = false
+    /// Taken for a friend's share without asking. Cleared once the user says what it was.
+    public var matched: Bool?
     public var sources: [Source]
 
     public var isRupees: Bool { currency == "INR" }

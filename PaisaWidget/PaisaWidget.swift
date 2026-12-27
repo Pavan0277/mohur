@@ -10,6 +10,13 @@ struct Entry: TimelineEntry {
     var today: Int64 { spend?.spent(on: date) ?? 0 }
     var yesterday: Int64 { spend?.spent(on: Calendar.current.date(byAdding: .day, value: -1, to: date)!) ?? 0 }
     var month: Int64 { spend?.month(of: date) ?? 0 }
+    /// Nil without a monthly limit.
+    var allowance: Allowance? { spend?.allowance(on: date) }
+    /// What is left for today with a limit, what was spent today without one.
+    var headline: (title: String, spoken: String, paise: Int64) {
+        guard let a = allowance else { return ("Today", "Spent today", today) }
+        return a.left < 0 ? ("Over today", "Over for today", -a.left) : ("Left today", "Left for today", a.left)
+    }
     var week: [DailySpend.Day] { (spend ?? DailySpend()).last(7, to: date) }
 
     static func sample(_ now: Date) -> Entry {
@@ -35,6 +42,7 @@ struct Provider: TimelineProvider {
 /// The app's colours. The widget is its own program, so it keeps a small copy.
 private enum Tone {
     static let bar = Color(red: 0.165, green: 0.165, blue: 0.176)
+    static let over = Color(red: 1, green: 0.682, blue: 0.361)
     static let gilt = LinearGradient(colors: [Color(red: 1, green: 0.86, blue: 0.43), Color(red: 1, green: 0.635, blue: 0.12)], startPoint: .top, endPoint: .bottom)
 }
 
@@ -74,11 +82,12 @@ private struct Today: View {
     var size: CGFloat = 38
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("Today").font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(.secondary)
-            Text(rupees(entry.today)).font(.system(size: size, weight: .bold, design: .rounded)).tracking(-size * 0.02).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.5).contentTransition(.numericText(value: Double(entry.today))).privacySensitive()
+            Text(entry.headline.title).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(.secondary)
+            Text(rupees(entry.headline.paise)).font(.system(size: size, weight: .bold, design: .rounded)).tracking(-size * 0.02).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.5).contentTransition(.numericText(value: Double(entry.headline.paise))).privacySensitive()
+                .foregroundStyle((entry.allowance?.left ?? 0) < 0 ? Tone.over : .primary)
         }
-        .accessibilityElement(children: .combine).accessibilityLabel("Spent today, \(rupees(entry.today))")
+        .accessibilityElement(children: .combine).accessibilityLabel("\(entry.headline.spoken), \(rupees(entry.headline.paise))")
     }
 }
 
@@ -88,12 +97,12 @@ struct DailyView: View {
 
     var body: some View {
         switch family {
-        case .accessoryInline: Text("\(rupees(entry.today)) spent today").privacySensitive()
+        case .accessoryInline: Text("\(rupees(entry.headline.paise)) \(entry.allowance == nil ? "spent today" : entry.headline.title.lowercased())").privacySensitive()
         case .accessoryRectangular:
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Today").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                    Text(rupees(entry.today)).font(.title2.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
+                    Text(entry.headline.title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    Text(rupees(entry.headline.paise)).font(.title2.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Bars(week: entry.week, letters: false, gap: 3).frame(width: 56).privacySensitive()
             }
@@ -107,8 +116,14 @@ struct DailyView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Today(entry: entry, size: 42)
                     Spacer(minLength: 8)
-                    line("Yesterday", entry.yesterday)
-                    line(entry.date.formatted(.dateTime.month(.wide)), entry.month).padding(.top, 3)
+                    if let a = entry.allowance {
+                        // Only what counts towards the limit, so it adds up with what is left.
+                        line("Spent of \(rupees(a.share))", a.spent)
+                        line(a.monthLeft < 0 ? "Over this month" : "Left this month", abs(a.monthLeft)).padding(.top, 3)
+                    } else {
+                        line("Yesterday", entry.yesterday)
+                        line(entry.date.formatted(.dateTime.month(.wide)), entry.month).padding(.top, 3)
+                    }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Bars(week: entry.week).privacySensitive().frame(maxWidth: .infinity)
             }
@@ -135,7 +150,7 @@ struct DailyView: View {
             DailyView(entry: entry).containerBackground(.black, for: .widget).environment(\.colorScheme, .dark)
         }
         .configurationDisplayName("Daily spending")
-        .description("What you spent today, next to the last week.")
+        .description("What you spent today, or what is left of your limit, next to the last week.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }

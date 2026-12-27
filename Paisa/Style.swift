@@ -47,7 +47,7 @@ extension PaisaCore.Category {
 extension Kind {
     var title: String {
         switch self {
-        case .spending: "Spending"; case .income: "Money in"; case .refund: "Refund"; case .transfer: "Moved, not spent"; case .investment: "Invested"
+        case .spending: "Spending"; case .income: "Money in"; case .refund: "Money back"; case .transfer: "Moved, not spent"; case .investment: "Invested"
         }
     }
     var symbol: String {

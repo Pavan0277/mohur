@@ -49,7 +49,7 @@ struct PaymentsView: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 chip("All", nil)
-                ForEach(Kind.allCases, id: \.self) { chip($0 == .transfer ? "Moved" : $0 == .refund ? "Refunds" : $0.title, $0) }
+                ForEach(Kind.allCases, id: \.self) { chip($0 == .transfer ? "Moved" : $0.title, $0) }
             }.padding(.vertical, 4)
         }.scrollIndicators(.hidden).scrollClipDisabled().sensoryFeedback(.selection, trigger: kind)
     }

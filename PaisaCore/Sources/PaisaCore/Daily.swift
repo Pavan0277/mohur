@@ -9,7 +9,10 @@ public struct DailySpend: Codable, Sendable, Equatable {
     }
     /// Days with spending, oldest first.
     public var days: [Day]
-    public init(days: [Day] = []) { self.days = days }
+    public var budget: Budget?
+    /// The same days with only what counts towards the limit. Nil without a limit.
+    public var everyday: [Day]?
+    public init(days: [Day] = [], budget: Budget? = nil, everyday: [Day]? = nil) { self.days = days; self.budget = budget; self.everyday = everyday }
 
     public func spent(on date: Date, _ cal: Calendar = .current) -> Int64 {
         days.first { cal.isDate($0.date, inSameDayAs: date) }?.paise ?? 0
@@ -52,7 +55,10 @@ public extension Ledger {
     /// Two months is enough for a week of bars and the month so far.
     func daily(now: Date = .now, _ cal: Calendar = .current) -> DailySpend {
         let from = cal.date(byAdding: .day, value: -62, to: cal.startOfDay(for: now))!
-        let by = Dictionary(grouping: txns.filter { $0.date >= from && $0.spent != 0 }) { cal.startOfDay(for: $0.date) }
-        return DailySpend(days: by.map { .init(date: $0.key, paise: $0.value.reduce(0) { $0 + $1.spent }) }.sorted { $0.date < $1.date })
+        let recent = txns.filter { $0.date >= from && $0.spent != 0 }
+        func perDay(_ rows: [Txn]) -> [DailySpend.Day] {
+            Dictionary(grouping: rows) { cal.startOfDay(for: $0.date) }.map { .init(date: $0.key, paise: $0.value.reduce(0) { $0 + $1.spent }) }.sorted { $0.date < $1.date }
+        }
+        return DailySpend(days: perDay(recent), budget: budget, everyday: budget.map { b in perDay(recent.filter(b.counts)) })
     }
 }

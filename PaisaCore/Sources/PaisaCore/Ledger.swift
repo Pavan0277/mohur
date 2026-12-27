@@ -26,6 +26,8 @@ public struct Ledger: Codable, Sendable {
     /// What the iPhone's AI made of each payee's name, so it is asked only once.
     private var looks: [String: Look] = [:]
     public var isSample = false
+    /// The monthly limit, once one is set.
+    public var budget: Budget?
     /// Ignore SMS from anyone but `MyBanks`. Off for the sample, which shows other banks.
     public var onlyMyBanks = false
 
@@ -35,10 +37,10 @@ public struct Ledger: Codable, Sendable {
     private var byPrint: [UInt64: [Int]] = [:]
 
     /// Raised whenever the parser learns something, so payments already saved are read again with it.
-    private static let reader = 3
+    private static let reader = 4
     private var readBy = Ledger.reader
 
-    private enum CodingKeys: String, CodingKey { case txns, accounts, rules, log, looks, isSample, readBy }
+    private enum CodingKeys: String, CodingKey { case txns, accounts, rules, log, looks, budget, isSample, readBy }
 
     public init() {}
 
@@ -50,6 +52,7 @@ public struct Ledger: Codable, Sendable {
         log = try c.decode([LogEntry].self, forKey: .log)
         // Easily asked again, so never a reason to refuse the file.
         looks = (try? c.decodeIfPresent([String: Look].self, forKey: .looks)) ?? [:]
+        budget = try c.decodeIfPresent(Budget.self, forKey: .budget)
         isSample = try c.decodeIfPresent(Bool.self, forKey: .isSample) ?? false
         readBy = try c.decodeIfPresent(Int.self, forKey: .readBy) ?? 1
         reindex()
@@ -58,11 +61,13 @@ public struct Ledger: Codable, Sendable {
     // MARK: Reading alerts
 
     /// Oldest first, so a refund always finds the payment it belongs to.
-    public mutating func ingest(_ alerts: [RawAlert]) -> ImportSummary {
+    public mutating func ingest(_ alerts: [RawAlert]) -> ImportSummary { ingest(alerts, matching: true) }
+
+    private mutating func ingest(_ alerts: [RawAlert], matching: Bool) -> ImportSummary {
         var sum = ImportSummary()
         for a in alerts.sorted(by: { ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast) }) {
             sum.read += 1
-            switch ingest(a) {
+            switch matching ? ingest(a) : take(a, now: .now) {
             case .added: sum.added += 1
             case .merged: sum.merged += 1
             case .alreadySeen: sum.alreadySeen += 1
@@ -83,6 +88,12 @@ public struct Ledger: Codable, Sendable {
 
     @discardableResult
     public mutating func ingest(_ alert: RawAlert, now: Date = .now) -> Outcome {
+        let outcome = take(alert, now: now)
+        if case .added(let id) = outcome, let i = index(id) { matchShare(i) }
+        return outcome
+    }
+
+    private mutating func take(_ alert: RawAlert, now: Date) -> Outcome {
         if alert.origin == .live, alert.text.allSatisfy(\.isWhitespace) { note(alert, "The shortcut sent no text", now); return .ignored(.notMoney) }
         let print = fingerprint(alert.text)
         if isRedelivery(alert, print, now) { return .alreadySeen }
@@ -171,6 +182,12 @@ public struct Ledger: Codable, Sendable {
         for t in txns where t.sources.isEmpty { all.txns.append(t) }
         all.reindex()
         for t in txns { for s in t.sources { all.ingest(RawAlert(id: s.messageID, text: s.text, sender: s.sender, receivedAt: s.receivedAt, channel: s.channel, origin: s.origin)) } }
+        if var budget {
+            // The same account has a new identity after an erase, so it is found again by its number.
+            let mine = budget.account.flatMap(account)
+            budget.account = mine.flatMap { a in all.accounts.first { b in b.id == a.id || b.bank == a.bank && b.hints.contains { h in a.hints.contains { $0.matches(h) } } }?.id }
+            if mine == nil || budget.account != nil { all.budget = budget }
+        }
         all.log = Array((log + erased.log).prefix(200))
         self = all
     }
@@ -179,7 +196,7 @@ public struct Ledger: Codable, Sendable {
     public mutating func reread() -> Bool {
         guard readBy < Self.reader else { return false }
         var new = Ledger()
-        new.isSample = isSample; new.rules = rules; new.looks = looks; new.accounts = accounts; new.onlyMyBanks = onlyMyBanks
+        new.isSample = isSample; new.rules = rules; new.looks = looks; new.budget = budget; new.accounts = accounts; new.onlyMyBanks = onlyMyBanks
         // A bank known only by its sender code until now.
         for i in new.accounts.indices {
             guard let code = new.accounts[i].bank, let bank = Banks.identify(sender: code, text: ""), bank != code else { continue }
@@ -188,23 +205,31 @@ public struct Ledger: Codable, Sendable {
         }
         _ = new.ingest(txns.flatMap { t in
             t.sources.map { RawAlert(id: $0.messageID, text: $0.text, sender: $0.sender, receivedAt: $0.receivedAt, channel: $0.channel, origin: $0.origin) }
-        })
+        }, matching: false)
         new.log = log.filter { accepts(RawAlert(text: $0.text ?? "", sender: $0.sender, receivedAt: nil, channel: $0.channel)) }
         func name(_ s: Source) -> String { s.messageID ?? "\(s.fingerprint)@\(s.receivedAt.timeIntervalSince1970)" }
         let old = Dictionary(txns.flatMap { t in t.sources.map { (name($0), t) } }, uniquingKeysWith: { a, _ in a })
+        var now: [UUID: Int] = [:], links: [(Int, UUID)] = []
         for i in new.txns.indices {
             guard let was = new.txns[i].sources.lazy.compactMap({ old[name($0)] }).first else { continue }
+            now[was.id] = i
             if was.edited {
-                if new.txns[i].kind != was.kind { new.unlink(i) }
+                // The user says what a payback was for, so a link found again doesn't count.
+                if new.txns[i].kind != was.kind || was.kind == .refund { new.unlink(i) }
                 new.txns[i].kind = was.kind; new.txns[i].category = was.category; new.txns[i].edited = true
             }
+            if was.kind == .refund, new.txns[i].kind == .refund, new.txns[i].linkedID == nil, let payment = was.linkedID { links.append((i, payment)) }
             // The user looked up the rupee figure of a foreign spend.
             if was.currency != new.txns[i].currency { new.txns[i].amount = was.amount; new.txns[i].currency = was.currency }
             new.txns[i].note = was.note
             if new.txns[i].accountID == nil { new.txns[i].accountID = was.accountID }
-            if was.review == nil, new.txns[i].review != .possibleTransfer { new.txns[i].review = nil }
+            // A transfer the user already confirmed is not asked about again.
+            if was.review == nil, new.txns[i].review != .possibleTransfer || was.kind == .transfer { new.txns[i].review = nil }
         }
-        new.txns += txns.filter(\.sources.isEmpty)
+        for var t in txns where t.sources.isEmpty { t.refunded = 0; now[t.id] = new.txns.count; new.txns.append(t) }
+        for (i, payment) in links { if let j = now[payment] { new.link(i, to: j) } }
+        // Last, because what the user said about a sender decides whether to guess for them.
+        for i in new.txns.indices.sorted(by: { new.txns[$0].date < new.txns[$1].date }) { new.matchShare(i) }
         let used = Set(new.txns.compactMap(\.accountID))
         new.accounts.removeAll { !used.contains($0.id) }
         new.reindex()
@@ -353,11 +378,14 @@ public struct Ledger: Codable, Sendable {
             if let ref = r.reference, ref == t.reference { return true }
             return r.kind == .refund && !r.merchantKey.isEmpty && r.merchantKey == t.merchantKey
         }.max { txns[$0].date < txns[$1].date }
-        guard let j = match else { return }
+        if let j = match { link(i, to: j) }
+    }
+
+    private mutating func link(_ i: Int, to j: Int) {
         txns[i].kind = .refund
         txns[i].category = txns[j].category
         txns[i].linkedID = txns[j].id
-        txns[j].refunded += r.amount
+        txns[j].refunded += txns[i].amount
     }
 
     /// HDFC to SBI is two alerts and no spending.
@@ -367,13 +395,15 @@ public struct Ledger: Codable, Sendable {
               t.merchantKey != "cash", t.merchantKey != "upi-lite" else { return }
         let others = (byAmount[t.amount] ?? []).filter { j in
             let o = txns[j]
-            return o.direction != t.direction && o.linkedID == nil && o.accountID != nil && o.accountID != mine
-                && (o.kind == .spending || o.kind == .income || o.kind == .transfer) && o.merchantKey != "cash" && o.merchantKey != "upi-lite"
+            return o.direction != t.direction && (o.linkedID == nil || o.matched == true) && o.accountID != nil && o.accountID != mine
+                && (o.kind == .spending || o.kind == .income || o.kind == .transfer || o.matched == true) && o.merchantKey != "cash" && o.merchantKey != "upi-lite"
         }
         let sure = others.first { txns[$0].reference != nil && txns[$0].reference == t.reference }
         let likely = others.filter { (txns[$0].reference == nil || t.reference == nil) && abs(txns[$0].date.timeIntervalSince(t.date)) <= 1800 }
             .min { abs(txns[$0].date.timeIntervalSince(t.date)) < abs(txns[$1].date.timeIntervalSince(t.date)) }
         guard let j = sure ?? likely else { return }
+        // Taken for a friend's share until its other half arrived.
+        if txns[j].matched == true { unlink(j); txns[j].matched = nil }
         for (a, b) in [(i, j), (j, i)] {
             txns[a].kind = .transfer
             txns[a].linkedID = txns[b].id
@@ -432,7 +462,64 @@ public struct Ledger: Codable, Sendable {
     public mutating func setKind(_ kind: Kind, for id: UUID) {
         guard let i = index(id) else { return }
         unlink(i)
-        txns[i].kind = kind; txns[i].edited = true; txns[i].review = nil
+        txns[i].kind = kind; txns[i].edited = true; txns[i].matched = nil; txns[i].review = nil
+    }
+
+    /// Smaller amounts from people are taken for their share without asking. A larger one may be a loan or a gift.
+    private static let small: Int64 = 200_000
+
+    /// UPI money from a person. Salary, interest, cheques and cash come by other ways, so they stay money in.
+    /// One "no" for a sender counts for everything they send later.
+    private func couldBeShare(_ t: Txn) -> Bool {
+        guard t.direction == .credit, t.isRupees, t.kind == .income, !t.edited, t.merchantKey != "cash", t.merchantKey != "upi-lite", t.merchantKey != "top-up",
+              t.sources.contains(where: { $0.text.localizedCaseInsensitiveContains("UPI") || $0.text.localizedCaseInsensitiveContains("VPA") }) else { return false }
+        guard !t.merchantKey.isEmpty else { return true }
+        let told = txns.filter { $0.direction == .credit && $0.edited && $0.merchantKey == t.merchantKey }.max { $0.date < $1.date }
+        return told?.kind != .income
+    }
+
+    /// Ties a friend's money to the bill it evenly splits. When no bill fits, it comes off the day it arrived.
+    private mutating func matchShare(_ i: Int) {
+        guard couldBeShare(txns[i]), txns[i].amount < Self.small else { return }
+        let bill = payments(sharedBy: txns[i].id).first.flatMap { splitsEvenly($0, txns[i]) ? index($0.id) : nil }
+        txns[i].kind = .refund; txns[i].category = rules[txns[i].merchantKey]?.category ?? .other; txns[i].matched = true
+        if let bill { link(i, to: bill) }
+    }
+
+    /// Money received in the last month that is too large to take for a share without asking. Newest first.
+    public func paybacks(now: Date = .now) -> [Txn] {
+        txns.filter { t in
+            t.date > now.addingTimeInterval(-31 * 86_400) && t.amount >= Self.small && !t.merchantKey.isEmpty && couldBeShare(t) && !payments(sharedBy: t.id).isEmpty
+        }.sorted { $0.date > $1.date }
+    }
+
+    /// Friends round their share, so a rupee or 2% off is close enough. They take longer over larger amounts.
+    /// One share is always the user's own, so a bill for two takes money from one friend only.
+    private func splitsEvenly(_ bill: Txn, _ share: Txn) -> Bool {
+        let off = max(100, share.amount / 50), open = bill.amount - bill.refunded + (share.linkedID == bill.id ? share.amount : 0)
+        return share.date.timeIntervalSince(bill.date) < (share.amount < 50_000 ? 7 : 30) * 86_400
+            && open - share.amount >= share.amount - off
+            && (2...10 as ClosedRange<Int64>).contains { abs(bill.amount / $0 - share.amount) <= off }
+    }
+
+    /// The payments this money could be a share of: from the 45 days before, with that much still to come back.
+    /// An even split of something recent comes first, then the newest.
+    public func payments(sharedBy id: UUID) -> [Txn] {
+        guard let c = txn(id), c.direction == .credit, c.isRupees else { return [] }
+        return txns.filter { t in
+            t.direction == .debit && t.isRupees && t.kind == .spending && t.date <= c.date && c.date.timeIntervalSince(t.date) < 45 * 86_400
+                && t.amount - t.refunded + (c.linkedID == t.id ? c.amount : 0) >= c.amount
+        }.map { (txn: $0, even: splitsEvenly($0, c)) }.sorted { $0.even == $1.even ? $0.txn.date > $1.txn.date : $0.even }.map(\.txn)
+    }
+
+    /// A friend sent their share. The payment it was for shrinks to the user's own part, in the month it was made.
+    /// Without a payment it comes off the day it arrived.
+    public mutating func payBack(_ id: UUID, for payment: UUID?) {
+        guard let i = index(id), txns[i].direction == .credit else { return }
+        let fits = payments(sharedBy: id)
+        unlink(i)
+        txns[i].kind = .refund; txns[i].category = rules[txns[i].merchantKey]?.category ?? .other; txns[i].edited = true; txns[i].matched = nil; txns[i].review = nil
+        if let payment, fits.contains(where: { $0.id == payment }), let j = index(payment) { link(i, to: j) }
     }
 
     public mutating func setNote(_ note: String, for id: UUID) { if let i = index(id) { txns[i].note = note } }
@@ -495,6 +582,7 @@ public struct Ledger: Codable, Sendable {
         for h in accounts[a].hints where !accounts[b].hints.contains(h) { accounts[b].hints.append(h) }
         for i in txns.indices where txns[i].accountID == from { txns[i].accountID = into }
         accounts.remove(at: a)
+        if budget?.account == from { budget?.account = into }
         // What looked like a transfer between them was one account all along.
         for i in txns.indices where txns[i].accountID == into && txns[i].kind == .transfer {
             guard let o = txns[i].linkedID, let j = index(o), txns[j].accountID == into else { continue }
