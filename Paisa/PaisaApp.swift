@@ -30,7 +30,7 @@ final class Background: NSObject, UIApplicationDelegate {
 }
 
 enum Screen: Hashable { case home, spending, payments, accounts }
-enum Sheet: String, Identifiable { case add, capture, review; var id: String { rawValue } }
+enum Sheet: String, Identifiable { case add, capture, review, limit; var id: String { rawValue } }
 
 struct RootView: View {
     @Environment(Book.self) private var book
@@ -51,6 +51,7 @@ struct RootView: View {
             case .add: AddView()
             case .capture: CaptureView()
             case .review: ReviewView()
+            case .limit: LimitView()
             }
         }
         .alert("Something went wrong", isPresented: .init(get: { book.problem != nil }, set: { if !$0 { book.problem = nil } })) {
@@ -112,7 +113,7 @@ struct RootView: View {
         if a.contains("-spending") { screen = .spending }
         if a.contains("-payments") { screen = .payments }
         if a.contains("-accounts") { screen = .accounts }
-        for s in [Sheet.add, .capture, .review] where a.contains("-" + s.rawValue) { sheet = s }
+        for s in [Sheet.add, .capture, .review, .limit] where a.contains("-" + s.rawValue) { sheet = s }
     }
     #endif
 }

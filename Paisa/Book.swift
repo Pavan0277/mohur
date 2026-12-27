@@ -36,6 +36,8 @@ struct Question: Identifiable, Equatable {
     private(set) var days: [DayGroup] = []
     /// What was spent on each day that had a payment.
     private(set) var daily: [Date: Int64] = [:]
+    /// The same file the widget reads, so both always show the same number.
+    private(set) var spend = DailySpend()
     private(set) var questions: [Question] = []
     /// Payees that look like people, for sorting together.
     private(set) var people: [Question] = []
@@ -73,6 +75,8 @@ struct Question: Identifiable, Equatable {
         days = Dictionary(grouping: sorted) { cal.startOfDay(for: $0.date) }
             .map { DayGroup(id: $0.key, txns: $0.value) }.sorted { $0.id > $1.id }
         daily = Dictionary(uniqueKeysWithValues: days.map { ($0.id, $0.txns.reduce(0) { $0 + ($1.isRupees ? $1.spent : 0) }) })
+
+        spend = ledger.daily()
 
         let uses = Dictionary(grouping: sorted) { $0.accountID }.mapValues(\.count)
         accounts = ledger.accounts.enumerated().sorted { a, b in
@@ -118,6 +122,8 @@ struct Question: Identifiable, Equatable {
             return Question(id: t.id, kind: g.why, txn: t, count: g.txns.count, total: g.txns.reduce(0) { $0 + $1.amount },
                             look: sorting ? ledger.look(t.merchantKey) : nil, habit: sorting ? Habit(g.txns) : nil)
         }.sorted { $0.total > $1.total }
+        // These change what is left for today, so they come before the rest.
+        questions = ledger.paybacks().map { Question(id: $0.id, kind: .payback, txn: $0, count: 1, total: $0.amount) } + questions
         // Ten answers settle most of the money, so those are always asked one by one.
         people = questions.filter { $0.kind == .category && !$0.txn.merchantKey.isEmpty }.dropFirst(10).filter { $0.look == .person }
     }

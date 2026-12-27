@@ -363,7 +363,7 @@ private func chai(_ day: Int = 0, _ sec: Double = 0) -> RawAlert {
     l.ingest(sms("Your SB A/c X4321 is debited INR 100.00 On 26-DEC-2026 by UPI/DR/634512345671/RAJU TEA Clear bal INR 900.00.", "AD-BCCBNK-S"))
     l.ingest(sms("Rs.500.00 debited from HDFC Bank A/C *4819 to BADSHOP. UPI Ref 634512345699", "AD-HDFCBK-S"))
     let mine = l.add(manual: 5000, merchant: "Auto", category: .travel, date: now)
-    let text = String(decoding: try JSONEncoder().encode(l), as: UTF8.self).replacingOccurrences(of: "\"BCCB\"", with: "\"BCCBNK\"").replacingOccurrences(of: "\"readBy\":3", with: "\"readBy\":2")
+    let text = String(decoding: try JSONEncoder().encode(l), as: UTF8.self).replacingOccurrences(of: "\"BCCB\"", with: "\"BCCBNK\"").replacingOccurrences(of: "\"readBy\":4", with: "\"readBy\":2")
     var old = try JSONDecoder().decode(Ledger.self, from: Data(text.utf8)); old.onlyMyBanks = true
     #expect(old.accounts.first?.name == "BCCBNK")
     let changed = old.reread()
@@ -470,4 +470,184 @@ private func bccb(_ name: String, _ n: Int, _ rupees: String = "20.00", at: Date
     #expect(tea?.usual == 2500); #expect(tea?.part == .afternoon)
     #expect(Habit(paid([("20.00", 13), ("20.00", 13)]), Parser.calendar) == nil)
     #expect(Habit(paid([("20.00", 8), ("500.00", 14), ("9000.00", 20)]), Parser.calendar) == nil)
+}
+
+@Test func whatIsLeftForToday() throws {
+    let cal = Parser.calendar, day = 86_400.0
+    #expect(cal.component(.day, from: now) == 26)
+    var l = Ledger(); l.onlyMyBanks = true
+    _ = l.ingest([bccb("RENTAL", 1, "18000.00", at: now - 10 * day), bccb("KIRANA", 2, "600.00", at: now - 9 * day), bccb("RAJUTE", 3, "50.00")])
+    #expect(l.daily(now: now, cal).allowance(on: now, cal) == nil)
+
+    // Rent is left out: 3,000 less 600 is 2,400 for the 26th to the 31st.
+    l.budget = Budget(limit: 300_000, big: 200_000)
+    let a = try #require(l.daily(now: now, cal).allowance(on: now, cal))
+    #expect(a.share == 40_000); #expect(a.left == 35_000); #expect(a.monthLeft == 235_000)
+    // The widget shows midnight from the same file: what was not spent is shared out again, and a new month starts full.
+    #expect(l.daily(now: now, cal).allowance(on: now + day, cal)?.left == 47_000)
+    #expect(l.daily(now: now, cal).allowance(on: now + 6 * day, cal)?.left == 9_600)
+
+    // Over for today, but not for the month: tomorrow pays for it.
+    l.ingest(bccb("DINNER", 4, "450.00", at: now + 60))
+    let over = try #require(l.daily(now: now, cal).allowance(on: now, cal))
+    #expect(over.left == -10_000); #expect(over.monthLeft == 190_000)
+    #expect(l.daily(now: now, cal).allowance(on: now + day, cal)?.share == 38_000)
+
+    // Limit passed: nothing left, never a negative share.
+    l.budget = Budget(limit: 50_000, big: 200_000)
+    let gone = try #require(l.daily(now: now, cal).allowance(on: now, cal))
+    #expect(gone.share == 0); #expect(gone.left == -50_000); #expect(gone.monthLeft == -60_000)
+    // Counting everything lets the rent in.
+    l.budget = Budget(limit: 3_000_000, big: nil)
+    #expect(l.daily(now: now, cal).allowance(on: now, cal)?.monthLeft == 1_090_000)
+}
+
+@Test func theLimitIsKept() throws {
+    var l = Ledger(); l.onlyMyBanks = true
+    l.ingest(bccb("RAJUTE", 1)); l.budget = Budget(limit: 300_000, big: 200_000)
+    #expect(try JSONDecoder().decode(Ledger.self, from: JSONEncoder().encode(l)).budget == l.budget)
+    // Erased and brought back, unless a new one was set since.
+    var fresh = Ledger(); fresh.onlyMyBanks = true; fresh.bringBack(l); #expect(fresh.budget == l.budget)
+    var newer = Ledger(); newer.budget = Budget(limit: 100, big: nil); newer.bringBack(l); #expect(newer.budget?.limit == 100)
+    // A widget file from before limits existed still opens.
+    let old = try JSONDecoder().decode(DailySpend.self, from: Data(#"{"days":[{"date":0,"paise":500}]}"#.utf8))
+    #expect(old.days.count == 1 && old.allowance(on: now) == nil)
+}
+
+@Test func aSuggestedLimitIgnoresRentAndThisMonth() {
+    let day = 86_400.0; var l = Ledger(); l.onlyMyBanks = true
+    #expect(l.usualMonth(for: Budget(limit: 0, big: 200_000), now: now, Parser.calendar) == nil)
+    _ = l.ingest([bccb("RENTAL", 1, "18000.00", at: now - 35 * day), bccb("KIRANA", 2, "900.00", at: now - 36 * day), bccb("KIRANA", 3, "500.00", at: now - 66 * day),
+                  bccb("KIRANA", 4, "700.00", at: now - 97 * day), bccb("KIRANA", 5, "1999.00")])
+    #expect(l.usualMonth(for: Budget(limit: 0, big: 200_000), now: now, Parser.calendar) == 70_000)
+}
+
+private func received(_ name: String, _ n: Int, _ rupees: String, at: Date = now) -> RawAlert {
+    sms("Your SB A/c X4321 is credited \(rupees) INR On 26/12/2026 by UPI/CR/6346\(10_000_000 + n)/\(name) Clear bal 24750.50 INR.", "BCCBNK-S", at: at)
+}
+
+@Test func aFriendsShareComesOffTheBill() throws {
+    let cal = Parser.calendar, day = 86_400.0; var l = Ledger(); l.onlyMyBanks = true
+    _ = l.ingest([bccb("HOTELS", 1, "900.00", at: now - 2 * day), bccb("KIRANA", 2, "700.00", at: now - day), received("RAHULK", 3, "300"), received("SNEHAP", 4, "299", at: now + 60)])
+    l.budget = Budget(limit: 300_000, big: 200_000)
+    let (dinner, rahul, sneha) = (l.txns[0].id, l.txns[2].id, l.txns[3].id)
+    // Nobody is asked: a third of the dinner is a better guess than the newest payment.
+    #expect(l.txn(rahul)?.matched == true); #expect(l.txn(rahul)?.linkedID == dinner); #expect(l.txn(sneha)?.linkedID == dinner)
+    #expect(l.payments(sharedBy: rahul).map(\.id) == [dinner, l.txns[1].id])
+    #expect(l.txn(dinner)?.spent == 30_100); #expect(l.txn(rahul)?.spent == 0); #expect(l.paybacks(now: now + 90).isEmpty)
+    let a = try #require(l.daily(now: now, cal).allowance(on: now, cal))
+    #expect(a.monthLeft == 199_900); #expect(a.spent == 0)
+
+    // Kept when the texts are read again, once each.
+    var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(l)) as? [String: Any]); saved["readBy"] = nil
+    var again = try JSONDecoder().decode(Ledger.self, from: JSONSerialization.data(withJSONObject: saved)); again.onlyMyBanks = true
+    let changed = again.reread(); #expect(changed)
+    #expect(again.txns.map(\.spent) == [30_100, 70_000, 0, 0]); #expect(again.txns[2].linkedID == again.txns[0].id)
+
+    // Changing your mind puts the bill back.
+    l.setKind(.income, for: rahul); #expect(l.txn(dinner)?.spent == 60_100); #expect(l.txn(rahul)?.matched == nil)
+    l.payBack(rahul, for: dinner); l.payBack(rahul, for: dinner); #expect(l.txn(dinner)?.spent == 30_100)
+    l.delete(rahul); #expect(l.txn(dinner)?.spent == 60_100)
+}
+
+@Test func aBigBillCountsForMyPartOnly() {
+    let cal = Parser.calendar, day = 86_400.0; var l = Ledger(); l.onlyMyBanks = true
+    _ = l.ingest([bccb("HOTELS", 1, "3000.00", at: now - 2 * day), received("RAHULK", 2, "1000"), received("SNEHAP", 3, "1000", at: now + 60)])
+    l.budget = Budget(limit: 500_000, big: 200_000)
+    func left() -> Int64? { l.daily(now: now, cal).allowance(on: now, cal)?.monthLeft }
+    // Both matched by themselves, and my third counts.
+    #expect(left() == 400_000)
+    // Left out while most of it is mine, so money back for it must not raise the limit.
+    l.setKind(.income, for: l.txns[2].id); #expect(left() == 500_000)
+}
+
+@Test func moneyBackBelongsToTheMonthOfTheBill() {
+    let cal = Parser.calendar, day = 86_400.0; var l = Ledger(); l.onlyMyBanks = true
+    _ = l.ingest([bccb("HOTELS", 1, "900.00", at: now - 28 * day), bccb("KIRANA", 2, "100.00"), received("RAHULK", 3, "450", at: now + 60), received("SALARY", 4, "50000", at: now + 90)])
+    l.budget = Budget(limit: 300_000, big: 200_000)
+    func left() -> Int64? { l.daily(now: now, cal).allowance(on: now, cal)?.monthLeft }
+    // Too long ago to guess the bill, so it comes off the day it arrived. Nothing the size of a salary was paid, so that is never asked about.
+    #expect(l.txns[2].matched == true && l.txns[2].linkedID == nil); #expect(left() == 335_000)
+    #expect(l.paybacks(now: now + 120).isEmpty); #expect(l.txns[3].kind == .income)
+    l.payBack(l.txns[2].id, for: l.txns[0].id)
+    #expect(left() == 290_000); #expect(l.txns[0].spent == 45_000)
+    // Not tied to one bill, it comes off the day it arrived.
+    l.payBack(l.txns[2].id, for: nil); #expect(left() == 335_000); #expect(l.txns[0].spent == 90_000)
+}
+
+@Test func aShareOfACashBillSurvivesReadingAgain() throws {
+    var l = Ledger(); l.onlyMyBanks = true
+    let cash = l.add(manual: 80_000, merchant: "Dinner", category: .food, date: now - 3600)
+    l.ingest(received("RAHULK", 1, "400")); l.payBack(l.txns[1].id, for: cash)
+    #expect(l.txn(cash)?.spent == 40_000)
+    var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(l)) as? [String: Any]); saved["readBy"] = nil
+    var again = try JSONDecoder().decode(Ledger.self, from: JSONSerialization.data(withJSONObject: saved)); again.onlyMyBanks = true
+    let changed = again.reread(); #expect(changed); #expect(again.txn(cash)?.spent == 40_000)
+}
+
+@Test func aLimitOnOneAccount() throws {
+    let cal = Parser.calendar; var l = Ledger(); l.onlyMyBanks = true
+    let icici = sms("ICICI Bank Acct XX107 debited for Rs 700.00 on 26-Dec-26; MEERA STORES credited. UPI:634512345672.", "JD-ICICIT-S", at: now - 60)
+    _ = l.ingest([bccb("KIRANA", 1, "200.00", at: now - 3600), icici, bccb("KIRANA", 2, "300.00", at: now - 40 * 86_400)])
+    _ = l.add(manual: 5_000, merchant: "Auto", category: .travel, date: now)
+    let mine = try #require(l.accounts.first { $0.bank == "BCCB" }).id, other = try #require(l.accounts.first { $0.bank != "BCCB" }).id
+    func left(_ l: Ledger) -> Int64? { l.daily(now: now, cal).allowance(on: now, cal)?.monthLeft }
+
+    l.budget = Budget(limit: 300_000, big: 200_000); #expect(left(l) == 205_000)
+    l.budget?.account = mine; #expect(left(l) == 280_000)
+    #expect(l.usualMonth(for: l.budget!, now: now, cal) == 30_000)
+    // The day's total still shows every account.
+    #expect(l.daily(now: now, cal).spent(on: now, cal) == 95_000)
+    // A share of a BCCB bill lowers it even when the money lands in ICICI.
+    l.ingest(sms("Dear Customer, Acct XX107 is credited with Rs 100.00 on 26-Dec-26 from RAHUL K. UPI:634512345999-ICICI Bank.", "JD-ICICIT-S", at: now + 60))
+    let share = try #require(l.txns.last); #expect(share.accountID == other && share.direction == .credit)
+    let bill = try #require(l.txns.first { $0.amount == 20_000 }).id
+    l.payBack(share.id, for: nil); #expect(left(l) == 280_000)
+    l.payBack(share.id, for: bill); #expect(left(l) == 290_000)
+
+    // Kept through saving, reading the texts again, and an erase that is undone.
+    var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(l)) as? [String: Any]); saved["readBy"] = nil
+    var again = try JSONDecoder().decode(Ledger.self, from: JSONSerialization.data(withJSONObject: saved)); again.onlyMyBanks = true
+    let changed = again.reread(); #expect(changed); #expect(left(again) == 290_000)
+    var fresh = Ledger(); fresh.onlyMyBanks = true; fresh.ingest(bccb("KIRANA", 9, "50.00", at: now + 120))
+    let renewed = try #require(fresh.accounts.first).id; #expect(renewed != mine)
+    fresh.budget = Budget(limit: 100_000, big: nil, account: renewed); fresh.bringBack(l)
+    #expect(fresh.budget == Budget(limit: 100_000, big: nil, account: mine)); #expect(left(fresh) == 85_000)
+
+    // Two accounts made one: the limit follows.
+    l.mergeAccount(mine, into: other); #expect(l.budget?.account == other)
+}
+
+@Test func onlyMoneyFromPeopleIsTakenForAShare() throws {
+    var l = Ledger(); l.onlyMyBanks = true
+    func other(_ how: String, _ rupees: String, _ sec: Double) -> RawAlert { sms("Your SB A/c X4321 is credited \(rupees) INR On 26/12/2026 by \(how) Clear bal 24750.50 INR.", "BCCBNK-S", at: now + sec) }
+    _ = l.ingest([bccb("HOTELS", 1, "9000.00", at: now - 3600), other("INTEREST PAID", "90", 1), other("CHQ No:123456-MEERA TRADERS.", "900", 2), other("NEFT-ACME PVT LTD", "1000", 3),
+                  received("RAHULK", 5, "4500", at: now + 4), received("RAHULK", 6, "100", at: now + 5)])
+    #expect(l.txns.map(\.kind) == [.spending, .income, .income, .income, .income, .refund])
+    // Large money from a person is asked about, never assumed.
+    #expect(l.paybacks(now: now + 60).map(\.amount) == [450_000])
+
+    // One "no" is enough for that sender, for later money and when the texts are read again.
+    l.setKind(.income, for: l.txns[5].id); l.ingest(received("RAHULK", 7, "300", at: now + 6)); l.ingest(received("SNEHAP", 8, "300", at: now + 7))
+    #expect(l.txns[6].kind == .income); #expect(l.txns[7].matched == true); #expect(l.paybacks(now: now + 60).isEmpty)
+    var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(l)) as? [String: Any]); saved["readBy"] = nil
+    var again = try JSONDecoder().decode(Ledger.self, from: JSONSerialization.data(withJSONObject: saved)); again.onlyMyBanks = true
+    let changed = again.reread(); #expect(changed)
+    #expect(again.txns.map(\.kind) == l.txns.map(\.kind)); #expect(again.txns.map(\.spent) == l.txns.map(\.spent))
+}
+
+@Test func aMatchedShareCanTurnOutToBeMyOwnTransfer() throws {
+    var l = Ledger(); l.onlyMyBanks = true
+    _ = l.ingest([bccb("KIRANA", 1, "1000.00", at: now - 3600), received("MEERAK", 2, "500")])
+    #expect(l.txns[1].matched == true); #expect(l.txns[0].spent == 50_000)
+    // The other bank's text comes late.
+    l.ingest(sms("ICICI Bank Acct XX107 debited for Rs 500.00 on 26-Dec-26; MEERA K credited. UPI:634610000002.", "JD-ICICIT-S", at: now + 30))
+    #expect(l.txns.map(\.kind) == [.spending, .transfer, .transfer]); #expect(l.txns.map(\.spent) == [100_000, 0, 0]); #expect(l.txns[1].matched == nil)
+}
+
+@Test func aBillForTwoTakesMoneyFromOneFriend() {
+    var l = Ledger(); l.onlyMyBanks = true
+    _ = l.ingest([bccb("HOTELS", 1, "900.00", at: now - 7200), bccb("KIRANA", 2, "600.00", at: now - 3600), received("RAHULK", 3, "300"), received("SNEHAP", 4, "300", at: now + 60)])
+    // Half of the newer bill, then a third of the older one, because half of the first is mine.
+    #expect(l.txns.map(\.spent) == [60_000, 30_000, 0, 0])
 }

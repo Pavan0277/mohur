@@ -24,7 +24,8 @@ struct ReviewView: View {
                     GeometryReader { g in
                         ScrollView {
                             VStack(spacing: 16) {
-                                shortcut.padding(.bottom, 14)
+                                // Sorting payees has nothing to do with money that came back.
+                                if q.kind != .payback { shortcut.padding(.bottom, 14) }
                                 Spacer(minLength: 0)
                                 deck(q)
                                 Spacer(minLength: 0)
@@ -107,7 +108,7 @@ struct ReviewView: View {
             if let l = looks(q) { Label(l, systemImage: "sparkles").font(.subheadline.weight(.semibold)) }
             if let s = q.txn.sources.first {
                 Divider()
-                Text(s.text).font(.footnote).foregroundStyle(.secondary).lineLimit(q.look == nil && q.habit == nil ? 6 : 2)
+                Text(s.text).font(.footnote).foregroundStyle(.secondary).lineLimit(q.look == nil && q.habit == nil && q.kind != .payback ? 6 : 2)
             }
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
@@ -131,6 +132,7 @@ struct ReviewView: View {
         case .possibleTransfer: "Did you move this between your own accounts?"
         case .account: "Which account was this?"
         case .currency: "What did your bank charge in rupees?"
+        case .payback: "Was this their share of something?"
         }
     }
 
@@ -146,6 +148,7 @@ struct ReviewView: View {
                     Button("Invested", systemImage: Kind.investment.symbol) { done { $0.setKind(.investment, for: id) } }
                 }.font(.subheadline.weight(.medium)).padding(.vertical, 6)
             }
+        case .payback: shares(q.txn)
         case .possibleDuplicate:
             pair("I paid twice", { done { $0.confirm(id) } }, "Count it once", { done { $0.delete(id) } })
         case .possibleTransfer:
@@ -166,6 +169,33 @@ struct ReviewView: View {
                     done { $0.setRupees(p, for: id) }; rupees = ""
                 }.disabled((Money.paise(from: rupees) ?? 0) <= 0)
             }
+        }
+    }
+
+    /// The payments it could be a share of, likeliest first.
+    private func shares(_ c: Txn) -> some View {
+        let id = c.id, options = book.ledger.payments(sharedBy: id)
+        return VStack(spacing: 10) {
+            ForEach(options.prefix(3)) { t in
+                Button { done { $0.payBack(id, for: t.id) } } label: {
+                    HStack(spacing: 12) {
+                        TxnIcon(txn: t)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(t.merchant).font(.system(.headline, design: .rounded, weight: .bold)).lineLimit(1)
+                            Text("\(t.date.formatted(.dateTime.day().month())), your part \(Money.text(t.spent - c.amount))").font(.footnote).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 8)
+                        Text(Money.text(t.amount)).font(.system(.headline, design: .rounded, weight: .bold)).monospacedDigit()
+                    }.multilineTextAlignment(.leading).padding(.horizontal, 16).padding(.vertical, 12).panel(24).contentShape(.rect)
+                }.buttonStyle(Press())
+            }
+            QuietButton(title: "No, just money in") { done { $0.setKind(.income, for: id) } }
+            Menu("It was for something else") {
+                ForEach(options.dropFirst(3).prefix(15)) { t in
+                    Button("\(t.merchant), \(Money.text(t.amount)), \(t.date.formatted(.dateTime.day().month()))") { done { $0.payBack(id, for: t.id) } }
+                }
+                Button("Several payments, or not listed", systemImage: Kind.refund.symbol) { done { $0.payBack(id, for: nil) } }
+            }.font(.subheadline.weight(.medium)).padding(.vertical, 6)
         }
     }
 

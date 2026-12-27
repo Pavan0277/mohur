@@ -25,8 +25,10 @@ struct HomeView: View {
                     bars
                     dayCards
                     VStack(spacing: 12) {
+                        paybackRow
+                        limitRow
                         if let m = book.months.first { monthRow(m) }
-                        if !book.questions.isEmpty { questionRow }
+                        if !book.questions.allSatisfy({ $0.kind == .payback }) { questionRow }
                     }
                 }
                 .padding(.horizontal, 14).padding(.top, 6)
@@ -50,13 +52,19 @@ struct HomeView: View {
         }
     }
 
+    /// Only today has something left; other days show what was spent.
+    private var allowance: Allowance? { day == today ? book.spend.allowance(on: today) : nil }
+
+    /// The account the limit is for, when it isn't for all of them.
+    private var limited: String? { book.ledger.budget?.account.flatMap(book.ledger.account)?.name }
+
     // MARK: The day
 
     private var headline: some View {
         VStack(spacing: 4) {
-            Text(day == today ? "Spent today" : cal.isDateInYesterday(day) ? "Yesterday" : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            Text(allowance.map { ($0.left < 0 ? "Over" : "Left") + " for \(limited.map { "\($0) " } ?? "")today" } ?? (day == today ? "Spent today" : cal.isDateInYesterday(day) ? "Yesterday" : day.formatted(.dateTime.weekday(.wide).day().month(.wide))))
                 .font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(.secondary).contentTransition(.opacity)
-            Rolling(paise: book.daily[day] ?? 0)
+            Rolling(paise: allowance.map { abs($0.left) } ?? book.daily[day] ?? 0).foregroundStyle((allowance?.left ?? 0) < 0 ? Tone.over : .white)
             HStack(spacing: 8) {
                 verdict
                 if day != today {
@@ -71,6 +79,11 @@ struct HomeView: View {
 
     /// Against the middle day of the four weeks before, so one rent payment doesn't move it.
     private var verdict: Verdict {
+        if let a = allowance {
+            if a.spent < 0 { return Verdict(text: "\(Money.rounded(-a.spent)) more came back than you spent", over: false) }
+            if a.share == 0 { return Verdict(text: "This month's limit is used up", over: true) }
+            return Verdict(text: "\(Money.rounded(a.spent)) spent of \(Money.rounded(a.share))", over: a.left < 0)
+        }
         let spent = (1...28).compactMap { book.daily[cal.date(byAdding: .day, value: -$0, to: day)!] }.filter { $0 > 0 }.sorted()
         guard !spent.isEmpty else { return Verdict(text: "No earlier days to compare", over: nil) }
         let off = (book.daily[day] ?? 0) - spent[spent.count / 2]
@@ -148,7 +161,8 @@ struct HomeView: View {
     private func total(_ txns: [Txn]) -> String {
         let spent = txns.reduce(0) { $0 + $1.spent }
         if spent != 0 { return Money.rounded(spent) }
-        let income = txns.filter { $0.kind == .income }.reduce(0) { $0 + $1.amount }
+        // Money back for an earlier payment came off that day, not this one.
+        let income = txns.filter { $0.kind == .income || $0.kind == .refund }.reduce(0) { $0 + $1.amount }
         return income > 0 ? "+" + Money.rounded(income) : "Not spent"
     }
 
@@ -167,12 +181,67 @@ struct HomeView: View {
         .buttonStyle(Press()).accessibilityElement(children: .combine).accessibilityHint("Opens spending for the month")
     }
 
+    /// Friends paying their share: until it is answered, it counts as money in and the whole bill as yours.
+    @ViewBuilder private var paybackRow: some View {
+        let asked = book.questions.filter { $0.kind == .payback }
+        if let q = asked.first {
+            Button { sheet = .review } label: {
+                HStack(spacing: 14) {
+                    Dot(symbol: "person.2.fill", color: PaisaCore.Category.people.color, size: 44)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(asked.count == 1 ? "\(Money.text(q.total)) from \(q.txn.merchant)" : "\(asked.count) payments came in").font(.system(.headline, design: .rounded, weight: .bold)).lineLimit(2)
+                        Text(asked.count == 1 ? "Was it their share of something?" : "Were they someone's share?").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.tertiary)
+                }.multilineTextAlignment(.leading).padding(16).panel().contentShape(.rect)
+            }.buttonStyle(Press())
+        }
+    }
+
+    @ViewBuilder private var limitRow: some View {
+        if let b = book.ledger.budget, let a = book.spend.allowance(on: today) {
+            Button { sheet = .limit } label: {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(a.monthLeft < 0 ? "Over this month's limit" : "Left this month").font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(Money.rounded(abs(a.monthLeft))).font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit().contentTransition(.numericText())
+                                .foregroundStyle(a.monthLeft < 0 ? Tone.over : .white)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.tertiary)
+                    }
+                    GeometryReader { g in
+                        Capsule().fill(Tone.raised).overlay(alignment: .leading) {
+                            Capsule().fill(a.monthLeft < 0 ? AnyShapeStyle(Tone.over) : AnyShapeStyle(Tone.gilt))
+                                .frame(width: g.size.width * min(1, max(0, 1 - Double(a.monthLeft) / Double(max(b.limit, 1)))))
+                        }.clipShape(.capsule)
+                    }.frame(height: 8).accessibilityHidden(true)
+                    Text("Limit \(Money.rounded(b.limit))" + (limited.map { " on \($0)" } ?? "") + (b.big.map { ", leaving out payments of \(Money.rounded($0)) or more" } ?? "")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                }.padding(20).panel().contentShape(.rect)
+            }.buttonStyle(Press()).accessibilityElement(children: .combine).accessibilityHint("Changes the monthly limit")
+        } else {
+            Button { sheet = .limit } label: {
+                HStack(spacing: 14) {
+                    Dot(symbol: "gauge.with.needle.fill", color: Tone.under, size: 44)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Set a monthly limit").font(.system(.headline, design: .rounded, weight: .bold))
+                        Text("See what you can still spend today").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.tertiary)
+                }.padding(16).panel().contentShape(.rect)
+            }.buttonStyle(Press())
+        }
+    }
+
     private var questionRow: some View {
         Button { sheet = .review } label: {
             HStack(spacing: 14) {
                 Dot(symbol: "sparkles", color: Tone.gold, size: 44)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Answer ^[\(book.questions.count) question](inflect: true)").font(.system(.headline, design: .rounded, weight: .bold))
+                    Text("Answer ^[\(book.questions.count { $0.kind != .payback }) question](inflect: true)").font(.system(.headline, design: .rounded, weight: .bold))
                     Text("One answer can sort many payments").font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)

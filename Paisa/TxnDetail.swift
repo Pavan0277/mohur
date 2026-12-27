@@ -24,6 +24,27 @@ struct TxnDetail: View {
         book.edit { $0.setNote(note, for: id) }
     }
 
+    /// Whether money received was someone's share, and of what.
+    private enum Share: Hashable { case no, unknown, payment(UUID) }
+
+    private func sharePicker(_ t: Txn) -> some View {
+        var options = Array(book.ledger.payments(sharedBy: id).prefix(20))
+        if let mine = t.linkedID.flatMap(book.ledger.txn), !options.contains(where: { $0.id == mine.id }) { options.insert(mine, at: 0) }
+        return Picker("Their share of", selection: .init(get: { t.kind == .income ? Share.no : t.linkedID.map(Share.payment) ?? .unknown }, set: { s in
+            book.edit { l in
+                switch s {
+                case .no: l.setKind(.income, for: id)
+                case .unknown: l.payBack(id, for: nil)
+                case .payment(let p): l.payBack(id, for: p)
+                }
+            }
+        })) {
+            Text("Nothing").tag(Share.no)
+            Text("Several, or not listed").tag(Share.unknown)
+            ForEach(options) { Text("\($0.merchant), \(Money.text($0.amount)), \($0.date.formatted(.dateTime.day().month()))").tag(Share.payment($0.id)) }
+        }
+    }
+
     private func content(_ t: Txn) -> some View {
         List {
             Section {
@@ -52,6 +73,7 @@ struct TxnDetail: View {
                 Picker("Counts as", selection: .init(get: { t.kind }, set: { k in book.edit { $0.setKind(k, for: id) } })) {
                     ForEach(Kind.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
+                if t.direction == .credit, t.isRupees, t.kind == .income || t.kind == .refund { sharePicker(t) }
                 if !book.ledger.accounts.isEmpty, !t.sources.isEmpty {
                     Picker("Account", selection: .init(get: { t.accountID }, set: { a in if let a { book.edit { $0.setAccount(a, for: id) } } })) {
                         if t.accountID == nil { Text("Not known").tag(UUID?.none) }
@@ -61,10 +83,18 @@ struct TxnDetail: View {
                 TextField("Add a note", text: $note).focused($writing).submitLabel(.done).onSubmit(saveNote)
             } footer: {
                 if t.kind == .spending, !t.merchantKey.isEmpty { Text("A new category applies to every payment to \(t.merchant).") }
+                if t.matched == true { Text("Mohur took this for a friend's share. If it wasn't, choose Nothing, and it stops guessing for \(t.merchant).") }
             }.panelRows()
             if let other = t.linkedID.flatMap(book.ledger.txn) {
-                Section(t.kind == .refund ? "Refund for" : "Other side of this transfer") {
+                Section(t.kind == .refund ? "Money back for" : "Other side of this transfer") {
                     TxnRow(txn: other, account: book.ledger.account(other.accountID), showsDate: true)
+                }.panelRows()
+            }
+            let back = t.refunded > 0 ? book.ledger.txns.filter { $0.linkedID == t.id && $0.kind == .refund } : []
+            if !back.isEmpty {
+                Section("Money back") {
+                    ForEach(back) { TxnRow(txn: $0, account: book.ledger.account($0.accountID), showsDate: true) }
+                    LabeledContent("Your part") { Text(Money.text(t.spent)).font(.system(.body, design: .rounded, weight: .bold)).monospacedDigit().foregroundStyle(.primary) }
                 }.panelRows()
             }
             if !t.sources.isEmpty {
