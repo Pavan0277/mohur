@@ -30,7 +30,7 @@ final class Background: NSObject, UIApplicationDelegate {
 }
 
 enum Screen: Hashable { case home, spending, payments, accounts }
-enum Sheet: String, Identifiable { case add, capture, review, limit; var id: String { rawValue } }
+enum Sheet: String, Identifiable { case add, permission, capture, review, limit; var id: String { rawValue } }
 
 struct RootView: View {
     @Environment(Book.self) private var book
@@ -49,6 +49,7 @@ struct RootView: View {
         .sheet(item: $sheet) { which in
             switch which {
             case .add: AddView()
+            case .permission: PermissionView { book.allowed = true; sheet = .capture }
             case .capture: CaptureView()
             case .review: ReviewView()
             case .limit: LimitView()
@@ -113,12 +114,13 @@ struct RootView: View {
         if a.contains("-spending") { screen = .spending }
         if a.contains("-payments") { screen = .payments }
         if a.contains("-accounts") { screen = .accounts }
-        for s in [Sheet.add, .capture, .review, .limit] where a.contains("-" + s.rawValue) { sheet = s }
+        for s in [Sheet.add, .permission, .capture, .review, .limit] where a.contains("-" + s.rawValue) { sheet = s }
     }
     #endif
 }
 
 struct WelcomeView: View {
+    @Environment(Book.self) private var book
     @Binding var sheet: Sheet?
     @State private var drawn: CGFloat = 0
 
@@ -130,7 +132,7 @@ struct WelcomeView: View {
             Text("See where your\nmoney goes").font(.figure(40, .heavy)).tracking(-0.8).deal(1)
             Text("Mohur reads the messages your bank already sends you. Nothing leaves this iPhone.")
                 .font(.body).foregroundStyle(.secondary).padding(.top, 10).deal(2)
-            MainButton(title: "Bring in my messages") { sheet = .capture }.padding(.top, 28).deal(3)
+            MainButton(title: "Bring in my messages") { sheet = book.mayRead ? .capture : .permission }.padding(.top, 28).deal(3)
             QuietButton(title: "Try it with made-up payments") { Task { await Vault.shared.showSample() } }.padding(.top, 10).deal(4)
         }
         .padding(.horizontal, 24).padding(.bottom, 12)

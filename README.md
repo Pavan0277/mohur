@@ -8,7 +8,7 @@ An iPhone app that turns your bank's text messages into a clear picture of your 
 - **Skips the noise.** Offers, one-time codes, scams and texts from senders you haven't allowed are left out.
 - **Shows what's left for today.** Set a monthly limit, for all accounts or just one, and see it on Home and in the widget.
 - **Handles split bills.** When a friend pays you back by UPI, only your own part counts as spending.
-- **Stays on your iPhone.** Mohur has no server, no account and no code that sends anything online.
+- **Stays on your iPhone.** Mohur has no server, no account and no code that sends anything online. If iCloud Backup is on, your iPhone's own backup can include it, like any other app.
 
 ## Before you start
 
@@ -72,7 +72,7 @@ Open `Paisa.xcodeproj`, connect the iPhone, choose it at the top and press **Run
 
 ## Set it up
 
-1. In Mohur, tap **Bring in my messages**.
+1. In Mohur, tap **Bring in my messages**, read what it can see and tap **Allow and continue**.
 2. Tap **Get the live shortcut**, choose **Shortcuts** and add it.
 3. In **Shortcuts → Automation**, check that all six automations are on.
 

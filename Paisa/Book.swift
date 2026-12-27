@@ -32,6 +32,10 @@ struct Question: Identifiable, Equatable {
 
     private(set) var ledger = Ledger()
     private(set) var ready = false
+    /// The user has seen what Mohur reads and said yes.
+    var allowed = UserDefaults.standard.bool(forKey: "allowed") { didSet { UserDefaults.standard.set(allowed, forKey: "allowed") } }
+    /// Someone with real payments already chose this, before there was a page for it.
+    var mayRead: Bool { allowed || !(isEmpty || ledger.isSample) }
     private(set) var months: [MonthStats] = []
     private(set) var days: [DayGroup] = []
     /// What was spent on each day that had a payment.
