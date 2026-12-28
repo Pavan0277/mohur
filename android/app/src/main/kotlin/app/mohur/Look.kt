@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -112,6 +113,9 @@ fun plain(size: Int, weight: Int = 400) = style(text, size.sp, weight, 1.32f)
     autoSize = if (shrink) TextAutoSize.StepBased(style.fontSize * 0.6f, style.fontSize, 0.5.sp) else null)
 
 /** Second line of anything. */
+/** A phone on its side, or half a split screen: little height, so nothing may sit on top of what matters. */
+@Composable fun isShort() = LocalConfiguration.current.screenHeightDp < 440
+
 @Composable fun Soft(text: String, style: TextStyle = plain(13), modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE, align: TextAlign? = null) = T(text, style, modifier, LocalInk.current.soft, lines, align)
 
 @Composable fun Glyph(@DrawableRes icon: Int, size: Dp = 22.dp, color: Color = LocalInk.current.main, says: String? = null, modifier: Modifier = Modifier) =
@@ -157,7 +161,7 @@ fun LocalDate.isThisYear() = year == LocalDate.now().year
 /** Large rupee figure that stands still. [Rolling] is the one that moves. */
 @Composable fun Amount(paise: Long, size: Int = 52, currency: String = "INR") {
     val (whole, part) = Money.split(paise); val soft = LocalInk.current.soft
-    Row(Modifier.clearAndSetSemantics { contentDescription = Money.text(paise, currency) }) {
+    Row(Modifier.fit().clearAndSetSemantics { contentDescription = Money.text(paise, currency) }) {
         T((if (paise < 0) "−" else "") + if (currency == "INR") "₹" else "$currency ", figure((size * 0.62f).sp, 600), Modifier.alignByBaseline(), soft, 1)
         T(whole, figure(size.sp), Modifier.alignByBaseline().padding(start = (size * 0.03f).dp), lines = 1)
         if (part != "00") T(".$part", figure((size * 0.5f).sp, 600), Modifier.alignByBaseline(), soft, 1)
@@ -218,7 +222,7 @@ fun Modifier.panel(radius: Int = 28, color: Color = Tone.panel) = clip(RoundedCo
 
 /** Main action: gold, one per screen. */
 @Composable fun MainButton(title: String, modifier: Modifier = Modifier, on: Boolean = true, action: () -> Unit) =
-    T(title, round(17), modifier.fillMaxWidth().press(on, round = true, action = action).background(if (on) Tone.gold else Tone.raised).padding(vertical = 17.dp), if (on) Color.Black else night.soft, 1, TextAlign.Center)
+    T(title, round(17), modifier.fillMaxWidth().press(on, round = true, action = action).background(if (on) Tone.gold else Tone.raised).padding(vertical = 17.dp, horizontal = 16.dp), if (on) Color.Black else night.soft, 1, TextAlign.Center, shrink = true)
 
 @Composable fun QuietButton(title: String, modifier: Modifier = Modifier, action: () -> Unit) =
-    T(title, round(17), modifier.fillMaxWidth().press(round = true, action = action).background(Tone.raised).padding(vertical = 17.dp, horizontal = 16.dp), Color.White, 1, TextAlign.Center)
+    T(title, round(17), modifier.fillMaxWidth().press(round = true, action = action).background(Tone.raised).padding(vertical = 17.dp, horizontal = 16.dp), Color.White, 1, TextAlign.Center, shrink = true)

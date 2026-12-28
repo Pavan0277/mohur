@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -44,12 +47,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -69,7 +77,7 @@ import kotlinx.coroutines.launch
 /** One scrolling screen, with room for the tab bar. */
 @Composable fun Page(left: @Composable RowScope.() -> Unit, right: @Composable RowScope.() -> Unit, gap: Int, title: String? = null, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 14.dp).padding(top = 66.dp), Arrangement.spacedBy(gap.dp)) {
-        content(); Spacer(Modifier.navigationBarsPadding().size(104.dp))
+        content(); Spacer(Modifier.navigationBarsPadding().size(if (isShort()) 24.dp else 104.dp))
     }
     TopBar(left, right, title)
 }
@@ -83,8 +91,14 @@ import kotlinx.coroutines.launch
 
 @Composable fun Note(text: String, action: String, onTap: () -> Unit) =
     Row(Modifier.fillMaxWidth().panel(24).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Soft(text, plain(15, 500), Modifier.weight(1f)); T(action, round(15), Modifier.press(round = true, action = onTap).padding(horizontal = 12.dp, vertical = 15.dp), Tone.gold)
+        Soft(text, plain(15, 500), Modifier.weight(1f).padding(vertical = 12.dp)); T(action, round(15), Modifier.press(round = true, action = onTap).padding(horizontal = 12.dp, vertical = 15.dp), Tone.gold)
     }
+
+/** Keeps what is left of an upward flick at the end of a page. The sheet would take it for a push and slide shut. */
+private val stopsAtEnd = object : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = if (available.y < 0) available else Offset.Zero
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity) = if (available.y < 0) available else Velocity.Zero
+}
 
 /** A sheet from below, black like the rest. [content] gets a way to slide it shut. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,8 +107,8 @@ import kotlinx.coroutines.launch
     val close: () -> Unit = { scope.launch { state.hide() }.invokeOnCompletion { onGone() } }
     ModalBottomSheet(
         onGone, Modifier.statusBarsPadding(), state, shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp), containerColor = Color.Black, contentColor = Color.White, scrimColor = Color.Black.copy(alpha = 0.6f),
-        dragHandle = { Box(Modifier.padding(top = 9.dp, bottom = 5.dp).size(38.dp, 5.dp).background(Color(0xFF5A5A5F), CircleShape)) }, contentWindowInsets = { WindowInsets(0) },
-    ) { Column(if (half) Modifier.fillMaxWidth() else Modifier.fillMaxHeight(0.97f).fillMaxWidth()) { content(close) } }
+        dragHandle = { Box(Modifier.padding(top = 9.dp, bottom = 5.dp).size(38.dp, 5.dp).background(Color(0xFF5A5A5F), CircleShape)) }, contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal) },
+    ) { Column((if (half) Modifier else Modifier.fillMaxHeight(0.97f)).fillMaxWidth().nestedScroll(stopsAtEnd)) { content(close) } }
 }
 
 @Composable fun Group(title: String? = null, foot: String? = null, rows: @Composable ColumnScope.() -> Unit) = Column {

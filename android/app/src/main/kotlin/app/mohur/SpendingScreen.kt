@@ -109,7 +109,7 @@ import kotlin.math.roundToInt
         }
         Row(Modifier.fillMaxWidth().panel().padding(20.dp), Arrangement.spacedBy(8.dp)) {
             for ((title, value) in listOf("Money in" to m.income, "Moved" to m.moved, "Invested" to m.invested))
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) { Soft(title, plain(13, 500)); T(Money.rounded(value), round(16), lines = 1) }
+                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) { Soft(title, plain(13, 500)); T(Money.rounded(value), round(16), lines = 1, shrink = true) }
         }
     }
 }
@@ -192,7 +192,7 @@ private fun compare(book: Book, m: MonthStats, day: Int?): Pair<String, Boolean?
 }
 
 /** Room for the buttons at the top and the tab bar at the bottom. */
-@Composable fun listPadding() = PaddingValues(14.dp, WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp, 14.dp, WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 104.dp)
+@Composable fun listPadding() = PaddingValues(14.dp, WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp, 14.dp, WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (isShort()) 24.dp else 104.dp)
 
 /** Payments as one rounded panel, made of rows that only exist while they are on screen. */
 fun androidx.compose.foundation.lazy.LazyListScope.payments(rows: List<Txn>, book: Book, names: Boolean = true, showsDate: Boolean = false, wrap: @Composable (Txn, @Composable () -> Unit) -> Unit = { _, row -> row() }, open: (String) -> Unit) =

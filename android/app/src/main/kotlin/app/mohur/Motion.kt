@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
@@ -67,6 +69,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -105,12 +108,18 @@ fun <V> sprung(seconds: Double = 0.5, bounce: Double = 0.3, near: V? = null): Fi
     }
 }
 
+/** Drawn smaller when it would be wider than its place, on a narrow phone or with large text. */
+fun Modifier.fit() = layout { m, c ->
+    val p = m.measure(c.copy(minWidth = 0, maxWidth = Constraints.Infinity)); val k = if (c.hasBoundedWidth && p.width > c.maxWidth) c.maxWidth.toFloat() / p.width else 1f
+    layout((p.width * k).toInt(), (p.height * k).toInt()) { p.placeWithLayer(0, 0) { scaleX = k; scaleY = k; transformOrigin = TransformOrigin(0f, 0f) } }
+}
+
 /** Rupees on number wheels, like a counter. Paise would only be noise at this size. */
 @Composable fun Rolling(paise: Long, color: Color = Color.White, size: Int = 92) {
     val text = Money.rounded(paise).trimStart('−', '₹')
     val s = size * when { text.length <= 5 -> 1f; text.length == 6 -> 0.86f; text.length <= 8 -> 0.68f; else -> 0.56f }
     val big = with(LocalDensity.current) { figure(s.dp.toSp()).copy(letterSpacing = (-0.045).em) }
-    Row(Modifier.height((size * 1.14f).dp).clipToBounds().clearAndSetSemantics { contentDescription = Money.rounded(paise) }) {
+    Row(Modifier.fit().height((size * 1.14f).dp).clipToBounds().clearAndSetSemantics { contentDescription = Money.rounded(paise) }) {
         T(if (paise <= -50) "−₹" else "₹", with(LocalDensity.current) { figure((s * 0.42f).dp.toSp(), 600) }, Modifier.padding(top = (s * 0.16f).dp, end = (s * 0.08f).dp), night.soft, 1)
         text.forEachIndexed { i, c ->
             // Counted from the right, so each wheel keeps its place when the number grows.
@@ -180,7 +189,7 @@ private val edges = Brush.verticalGradient(0f to Color.Transparent, 0.12f to Col
         Alignment.Center,
     ) {
         Row(
-            Modifier.background(Color(0xFF222225), CircleShape).border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape).padding(6.dp).drawBehind {
+            Modifier.padding(horizontal = 12.dp).fit().background(Color(0xFF222225), CircleShape).border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape).padding(6.dp).drawBehind {
                 val from = spots[at.toInt().coerceIn(0, spots.lastIndex)]; val to = spots[(at.toInt() + 1).coerceIn(0, spots.lastIndex)]
                 val part = at - at.toInt(); val left = lerp(from.left, to.left, part); val width = lerp(from.width, to.width, part)
                 drawRoundRect(Tone.gold, Offset(left, 0f), Size(width, size.height), CornerRadius(size.height / 2))
@@ -202,6 +211,21 @@ private val edges = Brush.verticalGradient(0f to Color.Transparent, 0.12f to Col
                 }
             }
         }
+    }
+}
+
+/** The same tabs down the side, for when there is no height to spare at the bottom. */
+@Composable fun TabRail(screen: Screen, onPick: (Screen) -> Unit) {
+    val touch = LocalHapticFeedback.current
+    val at by animateFloatAsState(screen.ordinal.toFloat(), sprung(), label = "tab")
+    Column(
+        Modifier.statusBarsPadding().navigationBarsPadding().padding(end = 12.dp).fit().background(Color(0xFF222225), CircleShape).border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape).padding(5.dp)
+            .drawBehind { drawCircle(Tone.gold, size.width / 2, Offset(size.width / 2, size.width / 2 + at * (size.height - size.width) / Screen.entries.lastIndex)) },
+    ) {
+        for (s in Screen.entries) Box(
+            Modifier.semantics(mergeDescendants = true) { selected = s == screen; contentDescription = s.title }
+                .press(round = true) { if (s != screen) touch.performHapticFeedback(HapticFeedbackType.SegmentTick); onPick(s) }.size(48.dp), Alignment.Center,
+        ) { Glyph(s.icon, 24.dp, if (s == screen) Color.Black else Color.White.copy(alpha = 0.62f)) }
     }
 }
 

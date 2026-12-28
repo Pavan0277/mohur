@@ -62,6 +62,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.mohur.core.Budget
@@ -95,7 +96,7 @@ import kotlinx.coroutines.delay
         val card by animateColorAsState(when (t.kind) { Kind.Spending, Kind.Refund -> t.category.color; Kind.Income -> Tone.under; else -> Tone.plain }, label = "card")
         Column(Modifier.clip(RoundedCornerShape(30.dp)).background(card).fillMaxWidth().padding(20.dp), Arrangement.spacedBy(20.dp)) {
             OnCard {
-                Row(verticalAlignment = Alignment.CenterVertically) { TxnIcon(t, 48.dp); Box(Modifier.weight(1f)); Soft(t.date.say("dMMMMyjmm"), round(15)) }
+                Row(verticalAlignment = Alignment.CenterVertically) { TxnIcon(t, 48.dp); Soft(t.date.say("dMMMMyjmm"), round(15), Modifier.weight(1f).padding(start = 12.dp), align = TextAlign.End) }
                 Column { T(t.merchant, round(20), lines = 2); Amount(t.amount, 48, t.currency) }
             }
         }
@@ -147,7 +148,9 @@ import kotlinx.coroutines.delay
 }
 
 /** The big ₹ number that is typed rather than read. */
-@Composable private fun BigAmount(value: TextFieldValue, change: (TextFieldValue) -> Unit, size: Int, whole: Boolean, focus: FocusRequester, says: String) =
+@Composable private fun BigAmount(value: TextFieldValue, change: (TextFieldValue) -> Unit, tall: Int, whole: Boolean, focus: FocusRequester, says: String) {
+    // On its side, the keyboard leaves room for one smaller line.
+    val size = if (isShort()) 40 else tall
     Row(Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null) { focus.requestFocus() }, Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
         Soft("₹", figure((size / 2).sp, 600), Modifier.alignByBaseline())
         BasicTextField(
@@ -155,6 +158,7 @@ import kotlinx.coroutines.delay
             keyboardOptions = KeyboardOptions(keyboardType = if (whole) KeyboardType.Number else KeyboardType.Decimal, imeAction = ImeAction.Done), decorationBox = { f -> Box { if (value.text.isEmpty()) T("0", figure(size.sp), color = night.faint); f() } },
         )
     }
+}
 
 // Adding one by hand
 

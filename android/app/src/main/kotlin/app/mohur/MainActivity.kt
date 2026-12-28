@@ -6,18 +6,31 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -51,7 +64,10 @@ class MainActivity : ComponentActivity() {
         val ask = if (BuildConfig.DEBUG && saved == null) intent.getStringExtra("show") else null
         setContent {
             MaterialTheme(darkColorScheme(primary = Tone.gold, onPrimary = Color.Black, primaryContainer = Tone.gold, onPrimaryContainer = Color.Black, surface = Tone.panel, surfaceContainer = Tone.raised, surfaceContainerHigh = Tone.panel, surfaceContainerHighest = Tone.raised, onSurface = Color.White, background = Color.Black, secondaryContainer = Tone.raised, tertiaryContainer = Tone.raised, error = Tone.alarm)) {
-                Box(Modifier.fillMaxSize().background(Color.Black)) { Root(ask) }
+                // Clear of a camera at the side, and no wider than reads well on a tablet or an open foldable.
+                Box(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)), Alignment.TopCenter) {
+                    Box(Modifier.widthIn(max = 600.dp).fillMaxSize()) { Root(ask) }
+                }
             }
         }
     }
@@ -72,8 +88,8 @@ class MainActivity : ComponentActivity() {
     if (book.ready) {
         if (book.isEmpty && !Store.reads) Welcome { sheet = if (it) Sheet.Permission else null }
         else {
-            val kept = rememberSaveableStateHolder()
-            AnimatedContent(screen, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(110)) }, label = "screen") { s ->
+            val kept = rememberSaveableStateHolder(); val short = isShort()
+            AnimatedContent(screen, if (short) Modifier.padding(end = 70.dp) else Modifier, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(110)) }, label = "screen") { s ->
                 kept.SaveableStateProvider(s.name) {
                     when (s) {
                         Screen.Home -> HomeScreen(book, today, { screen = it }, { sheet = it }, { payment = it })
@@ -83,7 +99,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            Box(Modifier.align(Alignment.BottomCenter)) { TabPill(screen) { screen = it } }
+            if (short) Box(Modifier.align(Alignment.CenterEnd)) { TabRail(screen) { screen = it } } else Box(Modifier.align(Alignment.BottomCenter)) { TabPill(screen) { screen = it } }
         }
     }
 
@@ -103,14 +119,21 @@ class MainActivity : ComponentActivity() {
 
 @Composable private fun Welcome(onRead: (Boolean) -> Unit) {
     val drawn = drawnIn(Unit, 1100, 150); val erased = remember { Store.erasedAt() != null }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp).padding(bottom = 12.dp)) {
-        Spacer(Modifier.weight(1f))
-        Mark(190.dp, Modifier.align(Alignment.CenterHorizontally), drawn.value)
-        Spacer(Modifier.weight(1f))
-        T("See where your\nmoney goes", figure(40.sp, 800), Modifier.deal(1))
-        Soft("Mohur reads the texts your bank already sends you. Nothing leaves this phone.", plain(17), Modifier.padding(top = 10.dp).deal(2))
-        MainButton("Bring in my texts", Modifier.padding(top = 28.dp).deal(3)) { onRead(true) }
-        if (erased) QuietButton("Bring back erased payments", Modifier.padding(top = 10.dp).deal(4)) { Store.undoErase() }
-        else QuietButton("Try it with made-up payments", Modifier.padding(top = 10.dp).deal(4)) { Store.showSample() }
+    val words: @Composable (Modifier, Int, Int) -> Unit = { place, big, gap ->
+        Column(place) {
+            T("See where your\nmoney goes", figure(big.sp, 800), Modifier.deal(1).fit())
+            Soft("Mohur reads the texts your bank already sends you. Nothing leaves this phone.", plain(17), Modifier.padding(top = 10.dp).deal(2))
+            MainButton("Bring in my texts", Modifier.padding(top = gap.dp).deal(3)) { onRead(true) }
+            if (erased) QuietButton("Bring back erased payments", Modifier.padding(top = 10.dp).deal(4)) { Store.undoErase() }
+            else QuietButton("Try it with made-up payments", Modifier.padding(top = 10.dp).deal(4)) { Store.showSample() }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+        val tall = maxHeight; val page = Modifier.verticalScroll(rememberScrollState()).heightIn(min = tall).padding(horizontal = 24.dp).padding(bottom = 12.dp)
+        // A phone on its side has room next to the logo, not under it.
+        if (tall < 440.dp && maxWidth > 480.dp) Row(page, Arrangement.spacedBy(36.dp), Alignment.CenterVertically) { Mark(130.dp, Modifier, drawn.value); words(Modifier.weight(1f), 32, 16) }
+        else Column(page, Arrangement.SpaceBetween) {
+            Spacer(Modifier.height(12.dp)); Mark(minOf(190.dp, tall * 0.24f), Modifier.align(Alignment.CenterHorizontally), drawn.value); words(Modifier.padding(top = 20.dp), 40, 24)
+        }
     }
 }

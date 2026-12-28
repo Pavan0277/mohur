@@ -142,11 +142,14 @@ private fun appInfo(name: String) = Intent(Settings.ACTION_APPLICATION_DETAILS_S
     val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { if (Store.mayRead) begin() else refused = true }
     // Coming back from Android's settings with the switch on is a yes.
     LifecycleResumeEffect(refused) { if (refused && Store.mayRead) begin(); onPauseOrDispose {} }
-    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { if (refused) Refused() else WhatMohurSees(20) }
-    Column(Modifier.background(Color.Black).padding(horizontal = 24.dp).padding(top = 14.dp).navigationBarsPadding().padding(bottom = 10.dp), Arrangement.spacedBy(10.dp)) {
+    val buttons: @Composable () -> Unit = { Column(Modifier.background(Color.Black).padding(horizontal = 24.dp).padding(top = 14.dp).navigationBarsPadding().padding(bottom = 10.dp), Arrangement.spacedBy(10.dp)) {
         if (refused) MainButton("Open Mohur's settings") { context.startActivity(appInfo(context.packageName)) } else MainButton("Allow and continue") { if (Store.mayRead) begin() else ask.launch(arrayOf(READ_SMS, RECEIVE_SMS)) }
         QuietButton("Not now", action = close)
-    }
+    } }
+    // With little height the buttons come after the text, so it can be read before anyone says yes.
+    val short = isShort()
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { if (refused) Refused() else WhatMohurSees(20); if (short) buttons() }
+    if (!short) buttons()
 }
 
 @Composable private fun Refused() = Column(Modifier.padding(horizontal = 24.dp).padding(top = 20.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp)) {
