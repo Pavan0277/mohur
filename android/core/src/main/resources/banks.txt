@@ -1,0 +1,591 @@
+# Bank | the sender IDs it texts from. From the register of Indian SMS headers (December 2022), plus IDs seen on real alerts since.
+Abhyudaya Co-op Bank | ACBLBK
+Ad.shamraoji Shinde Satyashodhak Sahakari Bank | SATBNK
+Adarsh Co-op Bank | ADRBNK
+Adarsh Co-op Urban Bank | ADARSH ADHBNK
+Adarsha Pattana Souharda Sahakari Bank Niyamita | APSSBN
+Adilabad Dist Co-op Central Bank | ADBCCB
+Agra Zila Sahkari Bank | AGRABK ZSAGRA
+Ahmedabad Mercantile Co-op Bank | AMCBNK AMCOBK
+Airtel Bank | AIRBNK AIRBSE AIRBSI
+Akhand Anand Co-op Bank | AKHAND
+Akola Urban Co-op Bank | AKOLAB AUCBNK
+Alappuzha Dist Co-op Bank | TADCBK
+Alavi Co-op Bank | ALVIBK
+Allahabad Bank | ALBANK
+Almora Zila Sahkari Bank | ALMABK ALMORA
+Alwaye Urban Co-op Bank | ALYBNK
+Ambajogai Peoples Co-op Bank | APCBNK
+Amex | AEITSM AMEXBK AMEXBP AMEXBT AMEXEP AMEXIN AMEXSR AXPOPS AXPVPN EXCLCK MIAMEX MYAMEX
+Amod Nagric Co-op Bank | TANCBL
+Amravati Zillha Parishad Shikshak Sahkari Bank | AZPSSB ZPSBNK
+Amreli Nagarik Sahkari Bank | ANSBNK
+Anantapur Dist Co-op Central Bank | ATPCCB
+Anantnag Central Co-op Bank | ACCBNK
+Andhra Bank | ANDBNK
+Andhra Pradesh Grameena Vikas Bank | APGVBK
+Andhra Pradesh State Co-op Bank | APSCOB
+Andhra Pragathi Grameena Bank | APGBBK APGBHO APGBIT APGBNK APGECM APHOAT HORRMD ROATPM ROKDPA ROKDRI ROKRNL RONDYL RONELR ROONGL RORJPA
+Annasaheb Savant Co-op Urban Bank Mahad | ASBANK
+Apna Sahakari Bank | APNABK APNAPR APNATR
+Arihant Co-op Bank | ACBLHO
+Arunachal Pradesh Co-op Apex Bank | APXBNK
+Arunachal Pradesh Rural Bank | APRBBK APRBHO
+Associate Co-op Bank | ASCBNK ASSBNK ASSOBK
+AU Bank | AUBANK AUBMSG AUBSMS AUDOST AUITSM
+Axis Bank | AXISB AXISBK AXISHR AXISIN AXISMR AXISPR AXISSR AXSFI AXSFIN FCHRGE LICCRD SMGPAY
+Badagara Co-op Rural Bank | BCRBNK
+Baghat Urban Co-op Bank | BUCBBK
+Bajiraoappa Sahakari Bank | BASBNK
+Balasinor Nagarik Sahakari Bank | BNSBL
+Balotra Urban Co-op Bank | BUCBKL BUCBRJ
+Balussery Co-op Urban Bank | BCUBNK
+Banaskantha Mercantile Co-op Bank | BMCBBK BMCBNK
+Bandhan Bank | BANDHN BDNSMS BNDNBK BNDNHL
+Bank of Baroda | BOBBIZ BOBBNK BOBCMS BOBCRD BOBCRM BOBFRM BOBMSG BOBOTP BOBRAJ BOBSCE BOBSCF BOBSMS BOBTRE BOBTXN BOBUPG BOBUPI
+Bank of India | BOIBAL BOIIND BOIINT BOIJGB BOILON BOINJG BOIREM BOISAF BOISME BOIVKG
+Bank of Maharashtra | MAHABK
+Baramati Sahakari Bank | BSBBMT BSBLBK
+Baroda Rajasthan Kshetriya Gramin Bank | BRKGBD BRKGBM BRKGBS BRKGBX
+Baroda Traders Co-op Bank | TBTCOB
+Baroda U P Bank | BUPGBB BUPGBM BUPGBX
+Basoda Nagrik Sahkari Bank | BASODA
+BCCB | BCCBNK
+Beawar Urban Co-op Bank | BWRUCB
+Becharaji Nagarik Sahakari Bank | TBNSBL
+Begusarai Central Cooprative Bank | BEGUBK
+Belagavi Dist Central Co-op Bank | BDCCBK
+Bhabhar Vibhag Nagrik Sahakari Bank | BHABHR
+Bhagini Nivedita Sahakari Bank | BHAGNI BHGINI BNSBKL
+Bhagyalakshmi Mahila Sahakari Bank | BMSHAB BMSNAN
+Bhagyodaya Co-op Bank | BCOBBK TBCBKL
+Bhandara Urban Co-op Bank | BUCBNK
+Bharat Co-op Bank | BNKBCB TBCOOP
+Bhilwara Urban Co-op Bank | BHUBNK BURBAN
+Bhuj Commercial Co-op Bank | BCCBBK BHUJBK
+Bihar State Co-op Bank | BHRDBK BSCBNK
+Bijnor Urban Co-op Bank | TBUCBK
+Bramhapuri Urban Co-op Bank | BRAMHA BUCBLB
+Canara Bank | CAANBK CANBNK CANRRB CANRWD
+Capital Bank | CSFBNK
+Central Bank | CBIOTP CENTBK
+Chaitanya Godavari Grameena Bank | CGGBNK
+Chamoli Zila Sahkari Bank | CHADCC CHAMBK
+Chanasma Nagrik Sahakari Bank | CNSBNK TCNSBK
+Chandigarh State Co-op Bank | CHDSBK
+Chandwad Merchants Co.op. Bank | CHAMCO
+Charada Nagrik Sahakari Bank | CNSBLH
+Chartered Sahakari Bank Niyamitha | CSBANK CSBN CSBNKN
+Chennai Central Co-op Bank | CCBANK
+Chevayur Service Co-op Bank | CHVRBK
+Chhattisgarh Rajya Gramin Bank | CGBBBK CRGBAD
+Chhattisgarh State Co-op Bank | CGAPBK
+Chitnavispura Sahakari Bank | CHSBNK TCSBNK
+Chittoor Dist Co-op Central Bank | CTRCCB
+Chombal Service Co-op Bank | CHSCBK
+Chopda Peoples Co.op. Bank | CPCBBK
+Chorode Service Co-op Bank | CSCBNK
+Citi | CITI CITIBA CITIBK CITIBN
+Citizens Co-op Bank | CCBJBK CCBJMU CCOBNK CTZENS
+Citizens Urban Co-op Bank | CUCBNK
+City Union Bank | CUBANK CUBFST CUBLTD CUBOTP CUBSMS CUBUPI
+Co-op Bank of Mehsana | TCBMEH
+Coastal Local Area Bank | CLABBK COSTAL
+Coastal Urban Co-op Bank | TCUBKK
+Col Rd Nikam Sainik Sahakari Bank | SAINIK
+Commercial Co-op Bank | COMCBL
+Comptrollers Office Co-op Bank | COCBNG
+Contai Co-op Bank | CCBLTD
+Corporation Bank | CORPBK
+Csb Bank | CSBBNK
+D C C Bank | DGLCBK
+Dahod Mercantile Co-op Bank | DMCBNK DMCDHD
+Dahod Urban Co-op Bank | DAHODB DUBANK
+Dakshin Bihar Gramin Bank | DGBSMS MGBSMS
+Dattatrya Maharaj Kalambejaoli Sahakari Bank | JAOLIB
+Dausa Urban Co-op Bank | DUCBDA
+DBS | DBSBNK
+Dcb Bank | DCBANK DCBBNK DCBDCB
+Deccan Merchants Co.op Bank | DMCBKL
+Deendayal Nagari Sahakari Bank | DEEBNK DEENBK DNSBNK
+Dena Bank | BKDENA DENABK DGGBNK
+Deogiri Nagari Sahakari Bank | DEOBNK
+Deutsche Bank | DBALRT DEUTBK
+Devika Urban Co-op Bank | DUCOBK
+Dhanlaxmi Bank | DHANBK
+Dharmaj Peoples Co-op Bank | DHARMA
+Dharmapuri DCC Bank | DDCCBK
+Dharmavir Sambhaji Urban Co-op Bank | DSBANK DSUCBK
+Dhule and Nandurbar Dist Central Co-op Bank | TDANCB
+Dist Co-op Bank | DUNDCB
+Dist Co-op Central Bank | DCCBLK KKDCCB TDCCBE VSPCCB
+Doha Bank Qpsc India Branches | DOHABK
+Dombivli Nagri Sahakari Bank | DOMBNK
+Dr Appasaheb Urf Sa Re Patil Jaysingpurudgaon Sah Bank | AJUSBJ JUSBNK
+Dr. Annasaheb Chougule Urban Co-op Bank | DACBNK
+Dwarkadas Mantri Nagkri Sahakari Bank | DMNSBK
+Eenadu Co-op Urban Bank | TECUBK
+Ellaquai Dehati Bank | EDBANK
+Equitas | EQBANK EQUITS EQUTAS EQUTAT EQUTAX
+ESAF Bank | EASFBT ESAFIT ESAFOT ESAFPB ESAFPR ESAFSF ESAFTR ESFUAT
+Fazilka Central Co-op Bank | CCBFAZ FZKCCB
+Federal Bank | FEDADV FEDBNK FEDFIB FEDOTP FEDSCP FEDSMS
+Fincare Bank | FNCARE
+Fingrowth Co-op Bank | FGUCBK FNGWBK
+Fino Bank | FINOBK FINOHR FINOIN FINOPB
+Gandevi Peoples Co-op Bank | TGPCBK
+Gandhi Co-op Urban Bank | TGCUBK
+Gandhinagar Urban Co-op Bank | GUCBSI GUCBSR GUCBTR
+Gautam Sahakari Bank | GSBANK
+Ghoghamba Vibhag Naglik Sahakari Bank | GVNSBL
+Goa Urban Co-op Bank | GUBNKO GUCBNK
+Godhra City Co-op Bank | CITYBK
+Godhra Urban Co-op Bank | GUBANK TGUCBK
+Gondal Nagrik Sahakari Bank | GNSBKL
+Gondia Dist Central Co-op Bank | GNDDCC
+Gopinath Patil Parsik Janata Sahakari Bank | GPPJSB GPPSBL
+Gozaria Nagrik Sahakari Bank | GNSBLT
+Greater Bombay Co-op Bank | GBCBBK GBCBBN
+Guardian Souharda Sahakari Bank Niyamita | GSSBNK
+Gudivada Co-op Urban Bank | GDVBNK
+Gujarat Ambuja Co-op Bank | AMBUJA GUJAMB
+Gujarat State Co-op Bank | GSCBBK GSCBNK
+Gulshan Mercantile Urban Co-op Bank | GCBBNK
+Guntur Dist Co-op Central Bank | GTRCCB
+Gurdaspur Central Co-op Bank | CCBGUR
+H.P. State Co-op Bank | HPSBNK
+Halol Mercantile Co-op Bank | HMCBNK
+Hamirpur Dist Co-op Bank | HDCCBK
+Hansot Nagrik Sahakari Bank | HNSBLH
+Harij Nagarik Sahakari Bank | THNSBL
+Haryana State Co-op Apex Bank | HARCOB
+Hasti Co-op Bank | HASTIB
+HDFC Bank | DPCSDX EBTALT HDFCAL HDFCBA HDFCBK HDFCBN HDFCCC HDFCDC HDFCFD HDFCGC HDFCHI HDFCHL HDFCIT HDFCLI HDFCPL HDFCRD HDFCSD HDFCSE HDFCUN HDFSET HDFTST HRHDFC MIMTMX UNIXCE
+Himachal Pradesh Gramin Bank | HPGSMS
+Himatnagar Nagrik Sahakari Bank | HNSBNK
+Honavar Urban Co-op Bank | HUCBNK
+HSBC | HSBCBK HSBCEX HSBCIM HSBCIN
+Hutatma Sahakari Bank | HSBANK HSBLBK HSBNKW
+Hyderabad Dist Co-op Central Bank | HYDCCB
+Ichalkaranji Merchants Co-op Bank | IMCOBK
+ICICI Bank | ICBANK ICIBNK ICICBK ICICIB ICICIH ICICIK ICICIL ICICIS ICICIT ICICTC ICIEMP ICIOTP ISECLD ISRVCE
+Idar Nagrik Sahakari Bank | IDRNSB IDRSNB
+IDBI Bank | IDBIBK IDBIDL
+IDFC FIRST | IDFCBK IDFCCM IDFCFB IDFCFZ IDFCIT IDFCTS IDFCZ IDFSIT
+India Post Bank | IPBCOM IPBKYC IPBMSG IPBOFR IPBOTP IPBSEC MYIPPB
+Indian Bank | INBUPI INDBNK
+Indian Overseas | IOBANK IOBATM IOBBNK IOBBQR IOBCHN IOBHRD IOBJLS IOBMKT IOBOTP
+Indira Mahila Sahakari Bank | IMSBNK
+Indore Paraspar Sahakari Bank | IPSBNK IPSHOI IPSHOT
+Indore Premier Co-op Bank | IPCBBK IPCBNK
+Indraprastha Sehkari Bank | ISBANK
+IndusInd | INDUSA INDUSB INDUSO
+Integral Urban Co-op Bank | INTBNK
+Irinjalakuda Town Co-op Bank | ITCBBK ITCBNK
+J&K Bank | JKBANK JKCARD
+J&k Grameen Bank | GRAMEN JGRAMN JKGRAM JKGRMN JKGRNB
+Jaiprakash Narayan Nagri Sahakari Bank | JPNBNK
+Jalaun Dist Coopertive Bank | JALAUN
+Jalgaon Janata Sahkari Bank | JJSBNK
+Jalgaon Peoples Co-op Bank | JPCBNK
+Jalna Merchants Co-op Bank | JMCBNK
+Jalore Nagrik Sahakari Bank | JALORE JLRNSB
+Jamnagar Mahila Sahakari Bank | TJMSBL
+Jana Bank | JANABK JANATR JANATX
+Janakalyan Sahakari Bank | JKSBLM
+Janaseva Co-op Bank | JNJCBL
+Janaseva Sahakari Bank | JANSVA
+Janaseva Sahakari Bank Borivli | JNSEVA
+Janata Sahakari Bank | JSBANK JSBGON JSBLBK JSBLHO JSBLPN
+Janatha Seva Co-op Bank | JANTHA JSCBKL
+Jankalyan Urban Co-op Bank | JUCBNK
+Janta Co-op Bank | JCBANK
+Jhalawar Nagrik Sahakari Bank | JNSBBM TJNSBK
+Jharkhand Rajya Gramin Bank | JRGBNK
+Jijamata Mahila Sahakari Bank | JMSBLP JMSBNK
+Jila Sahakari Kendriya Bank Durg | DURGBK
+Jila Sahakari Kendriya Bank Maryadit Ambikapur | JSKABK
+Jila Sahakari Kendriya Bank Maryadit Balaghat | JSKBBG
+Jila Sahakari Kendriya Bank Maryadit Betul | CCBBTL
+Jila Sahakari Kendriya Bank Maryadit Chhatarpur | JSKBCP
+Jila Sahakari Kendriya Bank Maryadit Damoh | JSKBDA
+Jila Sahakari Kendriya Bank Maryadit Dewas | CCBDWS
+Jila Sahakari Kendriya Bank Maryadit Dhar | DHARBK DHARCB
+Jila Sahakari Kendriya Bank Maryadit Gwalior | CCBGWL
+Jila Sahakari Kendriya Bank Maryadit Jabalpur | JSKBJP
+Jila Sahakari Kendriya Bank Maryadit Jagdalpur | JSKJBK
+Jila Sahakari Kendriya Bank Maryadit Khandwa | CCBKNW
+Jila Sahakari Kendriya Bank Maryadit Mandla | DCBMDL
+Jila Sahakari Kendriya Bank Maryadit Mandsaur | JSKBMS
+Jila Sahakari Kendriya Bank Maryadit Raisen | JSKBRS
+Jila Sahakari Kendriya Bank Maryadit Rajnandgaon | JSKBBK
+Jila Sahakari Kendriya Bank Maryadit Ratlam | JSKBRT
+Jila Sahakari Kendriya Bank Maryadit Rewa | CBREWA
+Jila Sahakari Kendriya Bank Maryadit Satna | CCBSTN
+Jila Sahakari Kendriya Bank Maryadit Sehore | CCBSHR
+Jila Sahakari Kendriya Bank Maryadit Seoni | CCBSNI
+Jila Sahakari Kendriya Bank Maryadit Shajapur | JSKBSJ
+Jila Sahakari Kendriya Bank Maryadit Sidhi | CCBSDH
+Jila Sahakari Kendriya Bank Maryadit Tikamgarh | CCBTKG
+Jila Sahakari Kendriya Bank Maryadit Ujjain | JSKBUJ
+Jila Sahakari Kendriya Bank Maryadit. Datia | CCBDTA
+Jila Sahakari Kendriya Bank Maryadit. Guna | CBGUNA
+Jila Sahakari Kendriya Maryadit Bank Chhindwara | CCBCHW CHHIBK
+Jila Sahakari Kendriya Maryadit Bank Hoshangabad | JSKBHB
+Jila Sahakari Kendriya Maryadit Bank Khargone | CCBKGN
+Jila Sahakari Kendriya Maryadit Bank Morena | CCBMOR
+Jila Sahakari Kendriya Maryadit Bank Sagar | CCBSGR
+Jila Sahakari Kendriya Maryadit Bank Vidisha | JSKBVI VIDBBK
+Jila Sahakari Kendriya Marydit Bank Jhahua | JSKBJH
+Jila Sahakari Kenriya Maryadit Bank Narsinghpur | JSKBNP
+Jila Saharkari Kendriya Maryadit Bank Rajgarh | CCBRJG
+Jila Sahkari Kendriya Maryadit Bank Raipur | JSBRYP
+Jila Shahkari Kendriya Bank Maryadit Shivpuri | CCBSVP
+Jilasahakari Kendriya Bank Maryadit Shahdol | JSKBSD
+Jio Payments Bank | JIOPBS
+Jivaji Sahakari Bank | JIVAJI
+Jivan Commercial Co-op Bank | JCCBNK JCOMBK
+Jodhpur Nagrik Sahkari Bank | JNSBJU JNSBKL
+Jogindra Central Co-op Bank | JCCB
+Junagadh Commercial Co. Op. Bank | TJCCBL
+Jupiter | JTEDGE
+Kadapa Dist Co-op Central Bank | KDPCCB
+Kaira Dist Central Co-op Bank | KDCBAK
+Kakkattil Co-op Rural Bank | KCRBNK
+Kallappanna Awade Ichalkaranji Janata Sahakari Bank | KAIJSB
+Kalna Town Credit Co-op Bank | KTCCBL TKTCCB
+Kalol Nagarik Sahakari Bank | KNSBKL
+Kalupur Commercial Co-op Bank | KCBANK KCMEET KCMSGS KEBANK
+Kanara Dist Central Co-op Bank | NKDCCB
+Kancheepuram Central Co-op Bank | KPMCCB
+Kangra Central Co-op Bank | KCCBNK KCCBPS
+Kankaria Maninagar Nagrik Sahakari Bank | KMNBNK
+Kanyakumari Dist Central Co-op Bank | KDCCBK
+Kapadwanj Peoples Co-op Bank | TKPCBL
+Karad Urban Co-op Bank | KUBOTP KUBPRO KUBSMS KUBTRN KUCBOT KUCBTR
+Karnal Central Co-op Bank | KRNDBK
+Karnataka Bank | KARBNK KBLBNK KRNBNK KRTBNK KTKBNK
+Karnataka Central Co-op Bank | KCCDWD
+Karnataka Gramin Bank | KAGBNK
+Karnataka Vikas Grameena Bank | KVGBBK KVGBNK KVGECM
+Karnavati Co-op Bank | KCOBBK
+Kashipur Urban Co-op Bank | KUCBBK
+Kedarnath Urban Co-op Bank | KUBANK
+Kerala Bank | KELBNK
+Kerala Gramin Bank | KGBANK
+Khambhat Nagarik Sahakari Bank | KNSBBK
+Khattri Co-op Urban Bank | TKCUBL
+Kodagu Dist Co-op Central Bank | KDGCCB
+Kodinar Nagrik Sahakari Bank | KNSBLK
+Kodungallur Town Co-op Bank | TKTCBK
+Kohinoor Sahakari Bank | KSBLBK
+Kokan Mercantile Co-op Bank | KMCBK
+Kolar Dist Co-op Central Bank | DCCBKC KCDCCB
+Kolhapur Dist Central Co-op Bank | KDCCBL
+Kolhapur Urban Co-op Bank | KUCBNK TKUBNK
+Kosamba Mercantile Co-op Bank | KMBCBL
+Kota Nagrik Sahkari Bank | KOTABK MDKNSB
+Kotak | KBANKT KOTAKB KOTAKD KOTAKP KTKREM
+Koyana Sahakari Bank | KOYANA
+Koylanchal Urban Co-op Bank | CBSKUB TKUCBL
+Kranthi Co-op Urban Bank | KCUBNK
+Krishiseva Urban Co-op Bank | KRUSHI
+Krishna Bhima Samrudhi Local Area Bank | KBSBBK KBSBNK
+Krishna Dist Co-op Central Bank | KRICCB
+Krishna Mercantile Co-op Bank | KMCBLT
+Kukarwada Nagarik Sahakari Bank | KNSBNK
+Kurmanchal Nagar Sahkari Bank | KNSBKN KUNSBB KUNSUB
+Kutch Mercantile Co-op Bank | KMCBNK
+KVB | KVBANK KVBOTP KVBUPI
+Lakhimpur Urban Co-op Bank | LMPUCB
+Lakshmi Vilas Bank | LVBANK LVBSMS
+Lala Urban Bank | LALABK
+Laxmi Co-op Bank | LAXBNK
+Limbasi Urban Co-op Bank | LUCBNK TLUBNK
+Lunawada Nagrik Sahkari Bank | LNSBNK
+M P Rajya Sahakari Bank Mydt Bhopal | MPAPEX MPRSBK
+Mahabaleshwar Urban Co-op Bank | TMUCBL
+Mahanagr Nagrik Sahakari Bank Mydt Bairas | MNBANK
+Maharashtra Gramin Bank | MGBBNK
+Maharashtra State Co-op Bank | MSCBKN
+Mahatma Fule Urban Co-op Bank | MFDUBK
+Mahaveer Co-op Urban Bank | MCUBLH
+Mahesana Dist Co-op Bank | MDCBKL MDCBNK
+Mahesh Sahakari Bank | MSBLPN
+Mahesh Urban Co-op Bank | MUCBLP
+Mahesh Urban Coperative Bank | MUCBNP
+Mahila Co-op Nagrik Bank | MCNBBK
+Makarpura Industrial Estate Co-op Bank | MAKBNK MIECBL
+Malegaon Merchants Co-op Bank | MAMCOB
+Malpur Nagrik Sahakari Bank | MLBANK
+Mamasaheb Pawar Satyavijay Co-op Bank | MPSCBK
+Mangalore Catholic Co-op Bank | MCCBNK TMCCOB
+Maninagar Co.op. Bank | MCOBNK
+Manjeri Co-op Urban Bank | MCUBNK
+Mann Deshi Mahila Sahakari Bank | MDMSBK MMSBNK
+Mansarovar Urban Co-op Bank | MANSBK
+Mansing Co-op Bank | MCBATM MCBLTD MCBOTP MCBTRN
+Manvi Pattana Souharrda Sahakari Bank Niyamita | MPSSBK MPSSBN
+Maruthonkara Service Co-op Bank | MARSCB
+Mayani Urban Co-op Bank | MAYANI
+Meghalaya Co-op Apex Bank | MCAPEX MGSBBK
+Meghalaya Rural Bank | MEGRRB MGRBBK MRBBBK
+Meghraj Nagarik Sahakari Bank | TMNSBL
+Mehsana Jilla Panchayat Karmachari Co-op Bank | MHSJPN
+Mehsana Nagarik Sahakari Bank | MNSBKL MNSBNK
+Mehsana Urban Co-op Bank | MUCATM MUCBNK MUCCBS MUCINB MUCINF MUCIPO MUCMBS MUCOTP MUCUPI
+Merchants Souharda Sahakara Bank Niyamitha | TMSCHT
+Mizoram Rural Bank | MZBANK MZBBBK
+Modasa Nagarik Sahakari Bank | MODNAG
+Mogaveera Co-op Bank | MOGBNK
+Moodadi Service Co-op Bank | MSCBNK
+Moolathara Service Co-op Bank | MLTBNK
+Moradabad Zila Sahkari Bank | DCBMBD MORADA
+Mudgal Urban Co-op Bank | MDLUCB MUBANK
+Municipal Co-op Bank | MCBANK MCBBNK
+Muslim Co-op Bank | MUCOBK
+Muvattupuzha Urban Co-op Bank | MPAUCB
+Muzaffarnagar Dist Co-op Bank | BRIMPS CDSAFE ECOMPW MBIMPS UPIPWD
+Mysore and Chamarajanagar Dist Co-op Central Bank | MCDCCB
+Nadapuram Service Co-op Bank | NSCBAK
+Nagaland State Co-op Bank | NSCBNK NSTCBL
+Nagar Sahakari Bank | NSBETW
+Nagar Vikas Sahakari Bank | NVSHUP
+Nainital Bank | NTLBNK TNBLTD
+Nalgonda Dist Co-op Central Bank | DCCBLN
+Nandani Sahkari Bank | NSBANK NSBNKN
+Nandura Urban Co-op Bank | NUCBNK
+Nasik Jilha Mahila Sahakari Bank | NJMSBL TNJMSB
+Nasik Merchants Co-op Bank | TNMCBL
+Nasikroad Deolali Vyapari Sahakari Bank | NDVSBK NKRDBK
+National Central Co-op Bank | BETDBK TNCCBK TNCCBNK
+National Co-op Bank | NCBANK
+Nav Jeevan Co-op Bank | TNJCBL
+Navnirman Co-op Bank | NVNBNK
+Navsarjan Industrial Co-op Bank | NICBNK
+New Urban Co-op Bank | NUCBRM
+Nidhi Co-op Bank | NCBLBK
+Nishigandha Sahakari Bank | NISBNK
+Nizamabad Dist Co-op Central Bank | NZBCCB
+NSDL Bank | NSDLCD NSDLPB NSDLRM
+Nutan Nagarik Sahakari Bank | NUTANB
+Onchiyam Service Co-op Bank | OSCBNK
+OneCard | ONECRD
+Oriental Bank of Commerce | OBCBNK OBCCBS OBCINB OBCMBK OBCOLS OBCOTP OBCSMS OBCSVC OBCTXN OBCUPI
+Ottapalam Co-op Urban Bank | OCUBNK
+Padra Nagar Nagrik Sahakari Bank | PNNSBL
+Pali Urban Co-op Bank | PUBANK PUCBNK
+Palus Sahakari Bank | PALUSB
+Panchkula Central Co-op Bank | PANCHB PANDBK
+Panchsheel Mercantile Co. Operative Bank | TPMCBK
+Panipat Urban Co-op Bank | PANIPT
+Paschim Banga Gramin Bank | PBGBBN PBGKOL PBGMPB
+Patan Nagarik Sahakari Bank | PATANB PNSBNK
+Pattanchery Service Co-op Bank | PATSCB
+Pattom Service Co-op Bank | PSCBNK
+Paytm Bank | PAYTMB PYTMBK
+Peoples Co Opperative Bank | PCBDLK
+Perumatty Service Co-op Bank | PMTYBK
+Pithoragarh Zila Sahkari Bank | PITDCC PITOBK
+PNB | PNBCCD PNBCRD PNBCRM PNBDBD PNBHRD PNBJNK PNBLKO PNBMKT PNBOTP PNBRTS PNBSMS PNBTBD
+Pochampally Co-op Urban Bank | PCUBNK POUCBK
+Ponmeri Service Co-op Bank | PMRYBK
+Poornawadi Nagrik Sahakari Bank Maryadit Beed | BKPNSB PNSBKB
+Porbandar Commercial Co-op Bank | PCCBNK
+Post Office | DOPBNK
+Pragati Mahila Nagrik Sahakari Bank Maryadit | PMNSBM
+Pragati Sahakari Bank | PSBLTD
+Pragati Urban Co-op Bank | PUCBLM
+Prathama U P Gramin Bank | PUPGBK
+Prime Co.op.bank | PCOBNK PRIMEB
+Priyadarshani Urban Co-op Bank | PRYBNK
+Priyadarshni Nagari Sahakari Bank | PRIBNK
+Pune Cantonment Sahakari Bank | PCSBNK
+Pune Peoples Co. Op. Bank | PPCBNK
+Punjab & Sind Bank | PSBANK
+Punjab and Maharashtra Co-op Bank | PMCBNK
+Punjab Gramin Bank | PGBSMS PNBACS
+Purvanchal Bank | PURBNK
+Pusad Urban Co-op Bank | PUBBNK PUBLTD PUCBLL PUCBLP PUSBNK
+Raipur Urban Mercantile Co-op Bank | RAIBNK RUMBNK
+Rajajinagar Co-op Bank | RCBANK
+Rajapur Sahakari Bank | RSBANK
+Rajapur Urban Co-op Bank | RAJABK RUBANK
+Rajarambapu Bank Sahakari Bank | RSBLPT
+Rajarshi Shahu Sahakari Bank | RSSBBK
+Rajasthan Marudhara Gramin Bank | RMGBBK
+Rajdhani Nagar Sahkari Bank | RNSBNK
+Rajkot Nagarik Sahakari Bank | RNBASB RNBCRM RNBUPI RNSBAL RNSBBC RNSBKT RNSBLD RNSBLT RNSBMB RNSBMF
+Rajputana Mahila Urban Co-op. Bank | RMCBNK TRMUCB
+Rajula Nagarik Sahakari Bank | RAJNAG
+Rander Peoples Co-op Bank | RPCOBL
+Rani Channamma Mahila Sahakari Bank Niyamit Belagavi | BZRCMB RCMSBN
+Raniganj Co-op Bank | RCBRNG RCOBKL
+Ranuj Nagrik Sahakari Bank | RNUBNK
+Ravi Commercial Urban Co-op Bank | RAVISC
+RBL Bank | FASTDV RATNAK RBLBBB RBLBNK RBLCCC RBLCRD RBLHRD RBLINF RBLKYC RBLOFR RBLOSR RBLPIL RBLPLN RBLSSU RBLTEC RBLVPN RBLWCM SPRCRD SPROFR
+Recharge Bank | TRBANK
+Ropar Central Co-op Bank | CCBROP RPRDBK
+Rukmini Sahakari Bank | RUKBNK
+Sabarkantha Dist Central Co-op Bank | SBDCBK SKBANK
+Sadalga Urbansouharda Sahakari Bank Niyamit | SUSSBN
+Sadhana Sahakari Bank | SADHNA SSBNAG SSBPUN
+Sahakarmaharshi Bhausaheb Thorat Amrutvahini Sahakari Bank | SBTABK
+Saibaba Nagari Sahakari Bank Maryadit Sailu | SAIBNK SNSBMS
+Salem Dist Central Co-op Bank | SDCCBL
+Samaja Seva Sahakari Bank | SSBNBL
+Samarth Sahakari Bank | SBLSOL
+Samarth Sahakari Bank Maryadit, Jalna | SSBMJA
+Samata Sahakari Bank | SAMBNK
+Sammco Bank | SAMMCO
+Sampada Sahakari Bank | SAMSAH SSBKLP
+Sandur Pattana Souharda Sahakari Bank Ni | SANDUR
+Sangamner Merchants Co-op Bank | SMBANK TSMCBK
+Sanmati Sahakari Bank | SANMTI
+Sanmitra Mahila Nagri Sahkari Bank Maryadit Chandrapur | SMSBNK
+Santrampur Urban Co-op Bank | SUCBLS
+Sarangpur Co-op Bank | SCOPBL
+Saraspur Nagrik Co.op Bank | SNCOBL
+Saraswat Bank | SARBNK
+Sardar Singh Nagrik Sahkari Bank Maryadit Tikamgarh | SSNSBK SSNSBM
+Sardar Vallabhbhai Sahakari Bank | SVBANK
+Sardargunj Mercantile Co-op Bank | SMCBNK
+Sardargunj Merchntile Co-op Bank | SGMCBL
+Sarsa People's Co-op Bank | SPCBAK
+Sarva Haryana Gramin Bank | SHGSMS
+Sarvodaya Co-op Bank | SAROBK
+Sarvodaya Nagarik Sahakari Bank | SARNSB SNBHMT
+Sarvodaya Sahakari Bank | SSBMOD
+Sas Nagar Central Co-op Bank | CCBSAS SASCCB
+Saurashtra Gramin Bank | SGBBNK SGBBTI SRGBBK
+Sawaimadhopur Urban Co-op Bank | SWMUCB
+SBI | ACEPLC AGMITS ATMMON ATMMVS ATMSBI ATMSMS ATMTAD CBSSBI CCCDEL CCHRIR CCONLN CCPCAH CCPCCN CCRSBI CFOBAN CMPHYD CSDSBI CTDSBI CTMUGM CVELUC DBPSBI DGTBNK DUNICA EDSADM FIDSBI FMCLUC FSLOCT GCCSBI GRCSBG GRCSBI GSCLOC HRMSCC IAPPRV ICMTRG IMAHYD ISDSBI ITCOMP ITRISK ITRSNC ITSDEL ITSLHO KHLADM LCTSCS LHOABU LHOBAN LHOGMI LHOKOL LHOPAT MABHYD MISDEP PIMSBI PPGDEP PVIJAY RBOPEN RMMBNR RMRBLY SAMLMS SBBJNB SBCDRE SBCWMS SBDBTL SBDCOG SBECOM SBEPAY SBEREG SBERMS SBFIAH SBFIMF SBGALR SBGITC SBGLMS SBGMBS SBGPPC SBHIGH SBHINB SBHRMS SBIABD SBIABU SBIACS SBIADS SBIAHM SBIAND SBIAOR SBIAPP SBIATM SBIATT SBIAVS SBIBAN SBIBHO SBIBHU SBIBNK SBIBOG SBIBSC SBIBTU SBICAA SBICAR SBICBG SBICDC SBICDS SBICHA SBICHD SBICHE SBICMD SBICMP SBICMS SBICON SBICOS SBICPA SBICPC SBICPP SBICRS SBICVC SBICVE SBICVS SBICWS SBIDAK SBIDBT SBIDCL SBIDEL SBIDGT SBIDIA SBIDMO SBIDMT SBIDRC SBIDRT SBIDSB SBIDTB SBIDYN SBIEES SBIEIS SBIEMM SBIEST SBIETC SBIETF SBIETM SBIEWS SBIFIJ SBIFMC SBIFMS SBIFOB SBIFRW SBIFXT SBIGAD SBIGCC SBIGKP SBIGLM SBIGLS SBIGMU SBIGOC SBIGRC SBIGUW SBIHOM SBIHRD SBIHSG SBIHUB SBIHYD SBIINB SBIINF SBIITS SBIIVM SBIJAI SBIKBN SBIKBP SBIKER SBIKOL SBIKYC SBILCM SBILCO SBILKL SBILON SBILOS SBILOT SBILTP SBILUC SBILWF SBIMAB SBIMAH SBIMAP SBIMAT SBIMBD SBIMBS SBIMET SBIMFK SBIMUM SBINPA SBINPS SBINTH SBINWC SBINWD SBINZB SBIOEM SBIONB SBIOTP SBIOTS SBIPAY SBIPBS SBIPBU SBIPEN SBIPER SBIPNJ SBIPOS SBIPPC SBIPRM SBIPSG SBIPSP SBIQCK SBIRBH SBIRBU SBIRCH SBIRDH SBIREG SBIREH SBIRMD SBIRPR SBIRTI SBIRWZ SBISAM SBISBD SBISEC SBISFG SBISMA SBISMB SBISMC SBISME SBISMP SBISNB SBISNC SBISNP SBISOC SBISOM SBISRP SBITBU SBITDS SBITFF SBITFO SBITRB SBITRI SBITRN SBITRS SBITSM SBITSS SBITST SBIUDR SBIUPI SBIVMT SBIVPN SBIWAL SBIWEB SBIYNO SBJSMS SBLCPC SBLLMS SBLSPC SBMCSH SBMINB SBOCAS SBPBBU SBPINB SBRACC SBRLMS SBRWDZ SBSSBI SBTINB SBWLTH SBYONO SOCINC SSCORE SSKSBH SSKSBI SSKSBM SSKSBP SSKSBT WMBSMS
+SBI Card | SBICRD
+Sbm Bank India | SBMBNK SBMIND
+Seva Vikas Co-op Bank | SEVABK
+Shankarrao Mohite Patil Sahakari Bank | SMPBNK
+Sharad Nagari Sahakari Bank | SNSBLS
+Sharad Sahakari Bank | SSBANK SSBMAN
+Shillong Co-op Urban Bank | SCUBLT
+Shinhan Bank | SHBIND
+Shivalik Mercantile Co-op Bank | SMCBLT
+Shivdaulat Sahakari Bank | SHIVBK
+Shree Bharat Co-op Bank | SBHART
+Shree Bhavnagar Nagrik Sahakari Bank | BNSBNK
+Shree Chhani Nagrik Sahakari Bank | CNBANK
+Shree Dharati Co-op Bank | DHRTBK SDCOBK
+Shree Kadi Nagarik Sahakri Bank | KNBOTP OTPSKN SKNSBL
+Shree Laxmi Mahila Sahakari Bank | SLMSBL
+Shree Mahesh Co-op Bank | MCBNSK
+Shree Mahuva Nagrik Sahakari Bank | SMNBNK
+Shree Panchganga Nagari Sahakari Bank | SPNSBK
+Shree Parswanath Co.operative Bank | PCBANK
+Shree Savarkundla Nagarik Sahakari Bank | SKNSBK
+Shree Savli Nagrik Sahakari Bank | SAVLIP
+Shree Talaja Nagrik Sahakari Bank | STNSBL
+Shree Vardhaman Sahkari Bank | VSBANK
+Shri Adinath Co-op Bank | ADINBK SACBNK
+Shri Basaveshwar Sahakari Bank Niyamit Bagalkot | BASAVA BSBLTD
+Shri Chatrapati Shivaji Maharaj Sahakari Bank Niyamith | SCSBNK
+Shri Chhatrapati Rajarshi Shahu Urban Co-op Bank | SHAHUB
+Shri Gajanan Maharaj Urban Co-op Bank | SGMUCB
+Shri Janata Sahakari Bank | JSBLHG SHSBLH SJSBLH
+Shri Mahavir Urban Co-op Bank | MHAVIR SMUCBS
+Shri Swami Samarth Sahakari Bank | SSSSBK
+Shri Yashwant Sahakari Bank Maryadit Kuditre(kumbhi | YASHBK
+Shri. Govardhansinghji Raghuvanshi Sah. Bank | GRBANK
+Shrikrishna Co-op Bank | SRKCOB
+Shrimant Malojiraje Sahakari Bank | MALOJI MSBLTD
+Shriram Urban Co-op Bank | SUBANK SUCNAG
+Sihor Nagariksahakari Bank | SNSBNK
+Sikkim State Co-op Bank | SIKSBK
+Siwan Central Co-op Bank | SIWANB SWNCCB
+slice | SLCBNK SLCEIT SLICEIT
+Solapur Dist.central Co-op Bank | SDCCBS
+Sonbhadra Nagar Sahkari Bank | SONBNK
+Soubhagya Mahila Souharda Sahakari Bank Niyamit | SMSSBK
+South Canara Dist Central Co-op Bank | SCDCCB
+South Indian Bank | SIBCNP SIBPRD SIBSMS
+Sree Banashankari Mahila Co-op Bank | SBMCB SBMCBK
+Sreenidhi Souharda Sahakari Bank Niyamitha | SRIBNK SSSBKN SSSBNB
+Sri Satya Sai Nagrik Sahakari Bank Maryadit | SSSBNK
+Standard Chartered | FROMSC SCBANK
+Stella Maris School of Banking | STELLA
+Suco Souhardha Sahakari Bank | SUCOBK
+Sudha Co-op Urban Bank | SCUBNK SUDBNK SUDHAB
+Sulaimani Co-op Bank | SULBNK
+Sumerpur Mercantile Urban Co-op Bank | SMUCBK SMUCBL
+Surat Dist Co-op Bank | SUDICO
+Surat National Co-op Bank | SUNBNK SURATB
+Suryoday Bank | SMFLTD SRYLTD SSBFNK SSFBNK
+Sutex Co-op Bank | SUTEXB
+Suvikas Peoples Co-op Bank | SUVKAS
+SVC Bank | SVCBNK SVCINF SVCTXN
+Syndicate Bank | ASBALT BPMCTR BRDSEC CIRALT COVIGL DGMGZB DGMGZD DGMRBD DITATM DITHLP DMSALT EMLOTP FGMCHN FGMMUM GMCCDC GMPERS GMSMAD HOCPPC HOHRMS HOSRDD LDMFBD MBTEST NPCMPL RIMUMB ROLUDH RONELL RORURL ROTVPM ROUDPI ROVARN SBALRT STCBLR SUPRNA SWDEPT SYBGOV SYBKDC SYDBTL SYNBNK SYNBPR SYNDBK SYNDBT SYNDCT SYNDLN SYNDPG SYNEPB SYNIBD SYNINS SYNKSD SYNMOB SYNRBD SYNRUP SYNTAB SYNTST SYNVIG TDCELL THIRUV
+Talod Nagrik Sha Bank | TNSBLT
+Tamil Nadu State Apex Co-op. Bank | TNSCBK
+Tarapur Co-op Urban Bank | TCUBNK
+Tehri Garhwal Zila Sahkari Bank | TEHBIK TGDCBT
+Telangana Grameena Bank | CBSTGB DCGBBK TGBATM TGBBNK TGBEBK TGBINB TGBMBS TGBTXN TGBUPI
+Textile Traders Co-op Bank | TTCOBK
+Tgmc Bank | TGMCBK
+Tha Mahila Vikas Co-op Bank | MVCBLS
+Thane Bharat Sahakari Bank | TBSBNK
+Thane Dist Central Co-op Bank | TDCBNK
+Thrissur Dist Co-op Bank | TDCBBK
+Tirunelveli Dist Centre Co-op Bank | TNYCBK
+Tiruvannamalai Dt. Central Co.op Bank | DBKTNM
+Tjsb Sahakari Bank | TJSBIB TJSBNK TJSBPM TJSBSB TJSBVV
+TMB | TMBANK TMBFST TMBOTP TMBSMS TMBUPI
+Tumkur Veerashaiva Co-op Bank | TVCBNK
+U P Postal Primary Coopreative Bank | PSTBNK
+UCO Bank | UCOBNK
+Udaipur Mahila Urban Co-op Bank | UMUCBK UMUCBL
+Udaipur Urban Co-op Bank | UUCBUD
+Udupi Co-op Town Bank | UCTBNK
+Ujjain Paraspar Sahakari Bank Mydt | UPSBBK
+Ujjivan Bank | UJJIVN UJVNBP
+Uma Co-op Bank | UMABNK UMACOB
+Unava Nagarik Sahakari Bank | UUNSBL
+Union Bank | AGVBNK AGVCBS BGVBNK BGVCBS MRBANK MRBCBS TGBANK TGBCBS UBIBNK UBISMS UNIONB
+Unjha Nagarik Sahakari Bank | UNSBNK
+Urban Co-op Bank | TUCBLD UCBANK UCBDHN URBANK
+Utkal Grameen Bank | UKGBBK UTKLGB
+Utkarsh Bank | UTKBNK UTKMIS UTKSFB UTKSPR
+Uttar Bihar Gramin Bank | UBGBNK
+Uttarakhand Gramin Bank | UGBBNK UTGBBK
+Uttarakhand State Co-op Bank | USCBNK UTKSBK
+Uttarbanga Kshetriya Gramin Bank | UBKGBK UBKGBM
+Uttarkashi Zila Sahkari Bank | UKASHI UTKDBK
+Uttarsanda Peoples Co-op Bank | UPCBNK
+Vadali Nagrik Sahakari Bank | VNSBBR
+Vaidyanath Urban Co-op Bank | VBANKL VUCBNK
+Vaish Co-op New Bank | VCNBNK
+Valayam Service Co-op Bank | VALSCB
+Vallbh Vidyanagar Commerical Co-op Bank | VVCCBK
+Valmiki Urban Co-op Bank Lrd.pathri | VUCBKP
+Varachha Co-op Bank | VARABK
+Vasai Vikas Sahakari Bank | VVSBNK
+Vasundhara Mahila Nagari Sahakari Bank | VMNBNK
+Veerashaiva Sahakari Bank | VSBNKL
+Vejalpur Nagrik Sahakari Bank | VNSBLK
+Vellore Dist Central Co-op Bank | VCCBNK
+Vepar Udhyog Vikas Sahkari Bank | VASBNK VUVSBJ
+Veraval Peoples Co-op Bank | TVPCBK TVPCBL
+Vidyanand Co-op Bank | VIDYBK
+Vijay Co-op Bank | VCBANK VIJBNK
+Vikas Sahakari Bank | VKSBNK
+Vikas Souharda Co-op Bank | VIKASB VIKBNK
+Vita Merchant Co-op Bank | VMCBDC
+Vsv Co-op Bank | VSVBNK
+Wana Nagarik Sahakari Bank | WANABK
+Warangal Dist Co-op Central Bank | WGLCCB
+Washim Urban Co-op Bank | WASHIM WUCBKL
+Wayanad Dist Co-op Bank | WDCBNK WYDDCB
+WBSCB | WBCBL WBSCBL
+Yadrav Co-op Bank | YDRVBK
+Yavatmal Urban Co-op Bank | TYUBNK YUCBLY
+Yes Bank | YESBCC YESBCM YESBNK YESPAY
+Zila Sahakari Bank | HARDBK HARIDC
+Zila Sahkari Bank | BULAND DCBGZB DCBMRT GARHBK KTWBNK MZSBNK ZSBGZB ZSBJBK ZSBMRT
+Zila Shakari Bank Rampur | RAMDCC ZSBRMP

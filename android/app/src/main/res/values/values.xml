@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">What you spent today, or what is left of your limit, next to the last week.</string>
+    <dimen name="widget_corner">26dp</dimen>
+    <style name="Mohur" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#FFCF3F</item>
+    </style>
+</resources>

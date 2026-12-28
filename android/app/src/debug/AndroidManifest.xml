@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in debug builds, and only the adb shell may call it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application><receiver android:name=".TestDesk" android:exported="true" android:permission="android.permission.DUMP" /></application>
+</manifest>
